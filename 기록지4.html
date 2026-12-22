@@ -1,0 +1,3148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>기록지 - 개인 기억 저장소</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    mark.hl {
+      background-color: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- 상단 내비게이션 바 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- 좌측 햄버거(줄 3개) 버튼 + 서비스 로고 및 이름 -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button
+          type="button"
+          id="mobileMenuBtn"
+          class="p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 transition shrink-0 cursor-pointer"
+          aria-label="메뉴 열기"
+        >
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+
+        <button
+          type="button"
+          id="brandLogoBtn"
+          class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0 cursor-pointer"
+        >
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm group-hover:bg-indigo-700 transition">
+            <i data-lucide="notebook-pen" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span id="headerBrandName" class="text-base sm:text-lg font-bold tracking-tight text-slate-900">기록지</span>
+              <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">개인 기억 저장소</span>
+            </div>
+            <p class="hidden md:block text-[11px] text-slate-400">브라우저 IndexedDB 로컬 저장 · 오프라인 지원</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- 데스크톱 빠른 메뉴 -->
+      <nav class="hidden lg:flex items-center gap-1">
+        <button data-nav="dashboard" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer">메인보드</button>
+        <button data-nav="all-items" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer">전체 정보</button>
+        <button data-nav="favorites" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer">즐겨찾기</button>
+        <button data-nav="categories" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer">카테고리</button>
+        <button data-nav="settings" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer">설정·백업</button>
+      </nav>
+
+      <!-- 우측 액션 버튼 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          id="openAddItemBtn"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+        >
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>정보 추가</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 좌측에서 오른쪽으로 튀어나오는 슬라이드 내비게이션 서랍 -->
+  <div id="leftDrawerBackdrop" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs transition-opacity"></div>
+  <aside
+    id="mobileNavDrawer"
+    class="fixed top-0 left-0 z-50 h-full w-72 max-w-[82vw] bg-white border-r border-slate-200 shadow-2xl -translate-x-full transition-transform duration-200 ease-out flex flex-col justify-between"
+    aria-label="전체 메뉴"
+  >
+    <div>
+      <div class="h-16 px-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+            <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+          </div>
+          <span id="drawerBrandName" class="text-sm font-bold text-slate-900">기록지 메뉴</span>
+        </div>
+        <button
+          type="button"
+          id="closeLeftDrawerBtn"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+          aria-label="메뉴 닫기"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-3 space-y-1">
+        <button data-nav="dashboard" class="mobile-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <i data-lucide="layout-grid" class="w-4 h-4 text-indigo-600"></i>메인보드
+        </button>
+        <button data-nav="all-items" class="mobile-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i>전체 정보 열람
+        </button>
+        <button data-nav="favorites" class="mobile-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <i data-lucide="star" class="w-4 h-4 text-amber-500"></i>즐겨찾기 열람
+        </button>
+        <button data-nav="categories" class="mobile-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <i data-lucide="folder" class="w-4 h-4 text-indigo-600"></i>카테고리 관리
+        </button>
+        <button data-nav="settings" class="mobile-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <i data-lucide="settings" class="w-4 h-4 text-slate-600"></i>설정 및 JSON 백업/복원
+        </button>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-slate-100 text-xs text-slate-400">
+      로컬 브라우저 IndexedDB 저장소 사용 중
+    </div>
+  </aside>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- 통합 검색창 & 실시간 자동완성 영역 -->
+    <section id="searchSection" class="mb-7 relative z-20">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-2 sm:p-2.5 transition focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10">
+        <div class="flex items-center gap-2">
+          <div class="pl-2.5 text-indigo-600 flex items-center">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </div>
+          <input
+            type="text"
+            id="globalSearchInput"
+            autocomplete="off"
+            placeholder="물건 위치, 메모, 태그, 날짜, 한글 초성(ㄱ, ㄴ, ㄷ...)으로 즉시 검색..."
+            class="w-full py-2 px-1.5 text-sm sm:text-base bg-transparent text-slate-900 placeholder-slate-400 focus:outline-none"
+          />
+          <button
+            type="button"
+            id="clearSearchBtn"
+            class="hidden p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+            title="검색어 지우기"
+            aria-label="검색어 지우기"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+          <button
+            type="button"
+            id="submitSearchBtn"
+            class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition shrink-0 cursor-pointer"
+          >
+            검색
+          </button>
+        </div>
+
+        <!-- 최근 검색어 칩 -->
+        <div id="recentSearchesBar" class="mt-2 pt-2 border-t border-slate-100 px-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div id="recentSearchesList" class="flex flex-wrap items-center gap-1.5"></div>
+          <button
+            type="button"
+            id="clearAllRecentSearchesBtn"
+            class="hidden text-slate-400 hover:text-rose-600 font-medium transition cursor-pointer"
+          >
+            최근 검색어 전체 삭제
+          </button>
+        </div>
+      </div>
+
+      <!-- 자동완성 드롭다운 -->
+      <div
+        id="autocompleteDropdown"
+        class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden z-40"
+      >
+        <div id="autocompleteList" class="max-h-96 overflow-y-auto divide-y divide-slate-100 custom-scrollbar"></div>
+        <div class="bg-slate-50 px-4 py-2.5 border-t border-slate-200/70 flex items-center justify-between text-xs">
+          <span class="text-slate-500">우선순위: 이름 → 내용 → 위치 → 카테고리 · ↑↓ 이동 · Enter 열기 · ESC 닫기</span>
+          <button
+            type="button"
+            id="viewAllSearchResultsBtn"
+            class="font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer"
+          >
+            <span>검색 결과 전체 보기</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: 메인 대시보드 -->
+    <!-- ========================================================= -->
+    <section id="view-dashboard" class="app-view space-y-6">
+      <!-- 상단 요약 카드 4개 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <button
+          type="button"
+          id="dashAllItemsCard"
+          class="text-left bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm hover:border-indigo-300 hover:shadow transition cursor-pointer"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs sm:text-sm font-medium text-slate-500">전체 저장 정보</span>
+            <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="database" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div id="statTotalCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+          <p class="mt-1 text-[11px] text-indigo-600 font-medium">눌러서 전체 정보 열람 →</p>
+        </button>
+
+        <button
+          type="button"
+          id="dashFavViewerCard"
+          class="text-left bg-amber-50/90 rounded-2xl p-4 sm:p-5 border border-amber-200 shadow-sm hover:border-amber-400 hover:shadow transition cursor-pointer"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs sm:text-sm font-medium text-amber-900">즐겨찾기 열람</span>
+            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+              <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="statFavoriteCount" class="text-2xl sm:text-3xl font-extrabold text-amber-950">0</span>
+            <span id="dashboardFavBadge" class="text-xs font-semibold text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full">0개</span>
+          </div>
+          <p class="mt-1 text-[11px] text-amber-800 font-medium">눌러서 즐겨찾기 목록 열기 →</p>
+        </button>
+
+        <button
+          type="button"
+          id="dashPhotoGalleryCard"
+          class="text-left bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm hover:border-purple-300 hover:shadow transition cursor-pointer"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs sm:text-sm font-medium text-slate-500">사진 첨부 정보</span>
+            <span class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+              <i data-lucide="images" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div id="statPhotoCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+          <p class="mt-1 text-[11px] text-purple-600 font-medium">눌러서 사진 모아보기 →</p>
+        </button>
+
+        <button
+          type="button"
+          id="dashCategoriesCard"
+          class="text-left bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm hover:border-emerald-300 hover:shadow transition cursor-pointer"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs sm:text-sm font-medium text-slate-500">카테고리 수</span>
+            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div id="statCategoryCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+          <p class="mt-1 text-[11px] text-emerald-600 font-medium">눌러서 카테고리 관리 →</p>
+        </button>
+      </div>
+
+      <!-- 중단 영역: 소형 달력(붉은 점 수량 표시) + 선택 날짜 기록 / 카테고리 바로가기 & 추가 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 소형 달력 카드 -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="calendar" class="w-4 h-4 text-indigo-600"></i>
+                <span>기록 달력</span>
+              </h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+        <span class="inline-block w-2 h-2 rounded-full bg-rose-500 mr-1 align-middle"></span>
+        점 색상: 기본 <span class="text-rose-600 font-semibold">빨간색</span> · 즐겨찾기 <span class="text-amber-600 font-semibold">노란색</span> · 완료 <span class="text-blue-600 font-semibold">파란색</span>
+      </p>
+            </div>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                id="prevMonthBtn"
+                class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                title="이전 달"
+              >
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <span id="calendarMonthLabel" class="px-2 text-xs sm:text-sm font-bold text-slate-800 min-w-[84px] text-center"></span>
+              <button
+                type="button"
+                id="nextMonthBtn"
+                class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                title="다음 달"
+              >
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- 오늘 날짜 직접 수정 컨트롤 -->
+          <div class="mb-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-700">오늘 날짜 (<span id="customTodayBadge" class="text-indigo-600"></span>)</span>
+              <input
+                type="date"
+                id="editTodayDateInput"
+                class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                id="applyTodayDateBtn"
+                class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer"
+              >
+                날짜 적용
+              </button>
+              <button
+                type="button"
+                id="resetSystemTodayBtn"
+                class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold transition cursor-pointer"
+                title="실제 기기 오늘 날짜로 되돌리기"
+              >
+                실제 오늘
+              </button>
+            </div>
+          </div>
+
+          <!-- 요일 헤더 -->
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400 mb-1">
+            <span class="text-rose-500">일</span>
+            <span>월</span>
+            <span>화</span>
+            <span>수</span>
+            <span>목</span>
+            <span>금</span>
+            <span class="text-indigo-500">토</span>
+          </div>
+
+          <!-- 날짜 그리드 -->
+          <div id="miniCalendarGrid" class="grid grid-cols-7 gap-1"></div>
+
+          <!-- 선택된 날짜 기록 목록 -->
+          <div class="mt-4 pt-3.5 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-xs font-bold text-slate-800">
+                <span id="selectedDateLabel">선택 날짜</span> 기록 (<span id="selectedDateCount">0</span>건)
+              </div>
+              <button
+                type="button"
+                id="addForSelectedDateBtn"
+                class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                <span>이 날짜에 추가</span>
+              </button>
+            </div>
+            <div id="selectedDateItemsList" class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-0.5"></div>
+          </div>
+        </div>
+
+        <!-- 우측 영역: 카테고리 바로가기 + 빠른 카테고리 추가 -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">카테고리 바로가기</h2>
+                <p class="text-xs text-slate-500 mt-0.5">카테고리별 저장 개수를 확인하고 바로 열람하거나 새 카테고리를 추가하세요.</p>
+              </div>
+              <button
+                type="button"
+                id="openQuickCategoryModalBtn"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer"
+              >
+                <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+                <span>카테고리 추가</span>
+              </button>
+            </div>
+
+            <div id="dashboardCategoryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- 하단 빠른 이동 바 -->
+          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-slate-500">전체 저장된 기록을 시간순으로 확인하려면 전체 정보 열람을 이용하세요.</span>
+            <button
+              type="button"
+              id="goAllItemsFromDashBtn"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer"
+            >
+              <span>전체 정보 열람 (최신순)</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: 전체 정보 열람 화면 -->
+    <!-- ========================================================= -->
+    <section id="view-all-items" class="app-view hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              data-back-dashboard
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>메인보드 뒤로가기</span>
+            </button>
+            <div>
+              <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">전체 저장 정보 열람</h1>
+              <p id="allItemsSummaryText" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span
+              id="allItemsFavSummaryBadge"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs sm:text-sm font-bold"
+            >
+              <i data-lucide="star" class="w-4 h-4 text-amber-500 fill-amber-400"></i>
+              <span>즐겨찾기 0개</span>
+            </span>
+
+            <select
+              id="allItemsCategoryFilter"
+              class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-indigo-500"
+            >
+              <option value="ALL">모든 카테고리</option>
+            </select>
+
+            <select
+              id="allItemsSortSelect"
+              class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-indigo-500"
+            >
+              <option value="createdAt_desc">최신 등록순</option>
+              <option value="createdAt_asc">오래된 등록순</option>
+              <option value="title_asc">제목 가나다순</option>
+            </select>
+
+            <button
+              type="button"
+              id="allItemsAddCategoryBtn"
+              class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              <i data-lucide="folder-plus" class="w-4 h-4"></i>
+              <span>카테고리 추가</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="allItemsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: 통합 검색 결과 전체 화면 -->
+    <!-- ========================================================= -->
+    <section id="view-search" class="app-view hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              data-back-dashboard
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>메인보드 뒤로가기</span>
+            </button>
+            <div>
+              <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">검색 결과</h1>
+              <p id="searchResultsMeta" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select
+              id="searchCategoryFilter"
+              class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-indigo-500"
+            >
+              <option value="ALL">모든 카테고리</option>
+            </select>
+
+            <select
+              id="searchSortSelect"
+              class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-indigo-500"
+            >
+              <option value="createdAt_desc">최신 등록순</option>
+              <option value="createdAt_asc">오래된 등록순</option>
+              <option value="title_asc">제목 가나다순</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="searchResultsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: 즐겨찾기 전용 화면 (노란색 카드 강조) -->
+    <!-- ========================================================= -->
+    <section id="view-favorites" class="app-view hidden space-y-5">
+      <div class="bg-amber-50/90 rounded-2xl border border-amber-200 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              data-back-dashboard
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-amber-200 hover:bg-amber-100/70 text-amber-950 text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>메인보드 뒤로가기</span>
+            </button>
+            <div>
+              <h1 class="text-lg sm:text-xl font-extrabold text-amber-950 flex items-center gap-2">
+                <i data-lucide="star" class="w-5 h-5 text-amber-500 fill-amber-400"></i>
+                <span>즐겨찾기 정보 열람</span>
+              </h1>
+              <p id="favoritesSummaryText" class="text-xs text-amber-800/85 mt-0.5"></p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span
+              id="favoritesPageCount"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-200/80 border border-amber-300 text-amber-950 text-xs sm:text-sm font-bold"
+            >
+              <i data-lucide="star" class="w-4 h-4 text-amber-600 fill-amber-400"></i>
+              <span>즐겨찾기 0개</span>
+            </span>
+
+            <select
+              id="favoritesCategoryFilter"
+              class="px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs sm:text-sm text-amber-950 focus:outline-none focus:border-amber-400"
+            >
+              <option value="ALL">모든 카테고리</option>
+            </select>
+
+            <select
+              id="favoritesSortSelect"
+              class="px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs sm:text-sm text-amber-950 focus:outline-none focus:border-amber-400"
+            >
+              <option value="createdAt_desc">최신 등록순</option>
+              <option value="createdAt_asc">오래된 등록순</option>
+              <option value="title_asc">제목 가나다순</option>
+            </select>
+
+            <button
+              type="button"
+              id="favoritesAddCategoryBtn"
+              class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-200/90 hover:bg-amber-300/80 text-amber-950 text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              <i data-lucide="folder-plus" class="w-4 h-4"></i>
+              <span>카테고리 추가</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="favoritesPageGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 5: 카테고리 관리 화면 -->
+    <!-- ========================================================= -->
+    <section id="view-categories" class="app-view hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            data-back-dashboard
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>메인보드 뒤로가기</span>
+          </button>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">카테고리 관리</h1>
+            <p class="text-xs text-slate-500 mt-0.5">카테고리 추가, 이름 수정, 삭제 및 소속 기록 열람</p>
+          </div>
+        </div>
+
+        <form id="addCategoryInlineForm" class="flex items-center gap-2">
+          <input
+            type="text"
+            id="newCategoryNameInput"
+            placeholder="새 카테고리 이름"
+            class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:outline-none focus:border-indigo-500"
+          />
+          <button
+            type="submit"
+            class="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>추가</span>
+          </button>
+        </form>
+      </div>
+
+      <div id="categoriesListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 6: 정보 상세 화면 -->
+    <!-- ========================================================= -->
+    <section id="view-detail" class="app-view hidden">
+      <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
+          <button
+            type="button"
+            data-back-dashboard
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>메인보드 뒤로가기</span>
+          </button>
+
+          <div id="detailActionButtons" class="flex items-center gap-2"></div>
+        </div>
+
+        <div id="detailContentBody" class="p-5 sm:p-7 space-y-6"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 7: 설정 및 JSON 백업/복원 화면 -->
+    <!-- ========================================================= -->
+    <section id="view-settings" class="app-view hidden">
+      <div class="max-w-3xl mx-auto space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              data-back-dashboard
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>메인보드 뒤로가기</span>
+            </button>
+            <div>
+              <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">설정 및 데이터 백업/복원</h1>
+              <p class="text-xs text-slate-500 mt-0.5">브라우저 IndexedDB 저장소 관리</p>
+            </div>
+          </div>
+          <span id="settingsItemCountBadge" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-bold">
+            저장 정보 0개
+          </span>
+        </div>
+
+        <!-- 서비스 이름 변경 -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+          <h2 class="text-base font-bold text-slate-900">서비스 이름 설정</h2>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              type="text"
+              id="settingsBrandNameInput"
+              class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+              placeholder="예: 기록지, 나의 기억창고"
+            />
+            <button
+              type="button"
+              id="saveBrandNameBtn"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer"
+            >
+              이름 저장
+            </button>
+          </div>
+        </div>
+
+        <!-- JSON 백업 및 복원 -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">데이터 JSON 내보내기 / 가져오기</h2>
+            <p class="text-xs text-slate-500 mt-1">모든 정보, 사진, 카테고리, 검색 기록을 JSON 파일로 백업하거나 복원합니다.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              id="exportJsonBtn"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition cursor-pointer"
+            >
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>JSON 백업 파일 다운로드</span>
+            </button>
+
+            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold transition cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>JSON 데이터 가져오기</span>
+              <input type="file" id="importJsonFileInput" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 전체 데이터 삭제 -->
+        <div class="bg-white rounded-2xl border border-rose-200 shadow-sm p-5 space-y-3">
+          <h2 class="text-base font-bold text-rose-700">전체 데이터 삭제</h2>
+          <p class="text-xs text-slate-600">저장된 모든 기록과 검색 내역을 삭제합니다. (기본 카테고리는 유지됩니다)</p>
+          <button
+            type="button"
+            id="clearAllDataBtn"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition cursor-pointer"
+          >
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>전체 기록 삭제</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 모달 1: 정보 등록 및 수정 모달 -->
+  <!-- ========================================================= -->
+  <div id="itemFormModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl my-8 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 id="itemFormModalTitle" class="text-lg font-extrabold text-slate-900">새 정보 등록</h2>
+        <button
+          type="button"
+          id="closeItemFormModalBtn"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="itemForm" class="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto custom-scrollbar">
+        <input type="hidden" id="formItemId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label for="formTitle" class="block text-xs font-bold text-slate-700 mb-1">제목 <span class="text-rose-500">*</span></label>
+            <input
+              type="text"
+              id="formTitle"
+              required
+              placeholder="예: 현관 예비 키, 여권 사본, 치과 예약"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label for="formCategory" class="block text-xs font-bold text-slate-700 mb-1">카테고리</label>
+            <div class="flex items-center gap-1.5">
+              <select
+                id="formCategory"
+                class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-indigo-500"
+              ></select>
+              <button
+                type="button"
+                id="formAddCategoryBtn"
+                class="px-3 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold shrink-0 transition cursor-pointer"
+                title="새 카테고리 추가"
+              >
+                + 추가
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="formTargetDate" class="block text-xs font-bold text-slate-700 mb-1">날짜</label>
+            <input
+              type="date"
+              id="formTargetDate"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label for="formLocation" class="block text-xs font-bold text-slate-700 mb-1">보관 위치</label>
+            <input
+              type="text"
+              id="formLocation"
+              placeholder="예: 안방 서랍장 두 번째 칸"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label for="formTags" class="block text-xs font-bold text-slate-700 mb-1">태그 (쉼표로 구분)</label>
+            <input
+              type="text"
+              id="formTags"
+              placeholder="예: 열쇠, 중요, 비상"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="formDescription" class="block text-xs font-bold text-slate-700 mb-1">상세 설명</label>
+            <textarea
+              id="formDescription"
+              rows="3"
+              placeholder="기억해 둘 핵심 내용이나 세부 정보를 입력하세요."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+            ></textarea>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="formMemo" class="block text-xs font-bold text-slate-700 mb-1">추가 메모</label>
+            <input
+              type="text"
+              id="formMemo"
+              placeholder="추가로 남겨둘 짧은 메모"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <!-- 사진 첨부 -->
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">사진 첨부 (IndexedDB 저장)</label>
+            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dashed border-slate-300 hover:border-indigo-400 bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer transition">
+              <i data-lucide="image-plus" class="w-4 h-4 text-indigo-600"></i>
+              <span>사진 선택</span>
+              <input type="file" id="formImageInput" accept="image/*" multiple class="hidden" />
+            </label>
+            <div id="formImagePreviewList" class="mt-3 flex flex-wrap gap-2.5"></div>
+          </div>
+
+          <!-- 체크 여부 & 즐겨찾기 -->
+          <div class="sm:col-span-2 pt-1 flex flex-wrap items-center gap-5">
+            <label class="inline-flex items-center gap-2 text-sm font-medium text-blue-700 cursor-pointer">
+              <input
+                type="checkbox"
+                id="formIsChecked"
+                class="w-4 h-4 rounded border-slate-300 text-blue-600 accent-blue-600 focus:ring-blue-500"
+              />
+              <span>완료 체크 표시 (파란색)</span>
+            </label>
+
+            <label class="inline-flex items-center gap-2 text-sm font-medium text-amber-800 cursor-pointer">
+              <input
+                type="checkbox"
+                id="formIsFavorite"
+                class="w-4 h-4 rounded border-slate-300 text-amber-500 accent-amber-500 focus:ring-amber-400"
+              />
+              <span>즐겨찾기 등록 (노란색)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            id="cancelItemFormBtn"
+            class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-sm font-semibold transition cursor-pointer"
+          >
+            취소
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            저장하기
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 모달 2: 확인 공용 모달 -->
+  <!-- ========================================================= -->
+  <div id="confirmDialogModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="confirmDialogTitle" class="text-base font-extrabold text-slate-900">안내</h3>
+      </div>
+      <div class="p-5">
+        <div id="confirmDialogMessage" class="text-sm text-slate-600"></div>
+        <div class="mt-5 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            id="confirmDialogCancelBtn"
+            class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-sm font-semibold transition cursor-pointer"
+          >
+            취소
+          </button>
+          <button
+            type="button"
+            id="confirmDialogOkBtn"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer"
+          >
+            확인
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 모달 3: 사진 확대 열람 모달 -->
+  <!-- ========================================================= -->
+  <div id="photoViewerModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-2xl w-full max-w-3xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div>
+          <h3 id="photoViewerTitle" class="text-sm sm:text-base font-bold truncate">사진 열람</h3>
+          <p id="photoViewerCounter" class="text-xs text-slate-400"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="photoPrevBtn"
+            class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer"
+            title="이전 사진"
+          >
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <button
+            type="button"
+            id="photoNextBtn"
+            class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer"
+            title="다음 사진"
+          >
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          <button
+            type="button"
+            id="closePhotoViewerBtn"
+            class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer"
+            title="닫기"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 flex items-center justify-center bg-slate-950 min-h-[260px] max-h-[70vh]">
+        <img id="photoViewerImg" src="" alt="첨부 사진" class="max-h-[62vh] w-auto max-w-full rounded-xl object-contain" />
+      </div>
+
+      <div class="px-4 py-3 border-t border-slate-800 flex items-center justify-between gap-2 bg-slate-900">
+        <span id="photoViewerCaption" class="text-xs text-slate-300 truncate"></span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="photoOpenDetailBtn"
+            class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer"
+          >
+            기록 상세 보기
+          </button>
+          <button
+            type="button"
+            id="photoBackDashboardBtn"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer"
+          >
+            메인보드 뒤로가기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================
+    // 1. 상수, 한글 초성 유틸, IndexedDB 헬퍼
+    // =========================================================
+    const DB_NAME = 'GirokjiMemoryDB';
+    const DB_VERSION = 1;
+    const STORE_ITEMS = 'items';
+    const STORE_CATEGORIES = 'categories';
+    const STORE_SEARCHES = 'searches';
+    const STORE_META = 'meta';
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'cat-item', name: '물건' },
+      { id: 'cat-place', name: '장소 및 위치' },
+      { id: 'cat-note', name: '개인 메모' },
+      { id: 'cat-important', name: '중요한 정보' },
+      { id: 'cat-etc', name: '기타' }
+    ];
+
+    const CHOSUNG_LIST = [
+      'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ',
+      'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'
+    ];
+
+    const SAMPLE_ITEMS = [
+      { id: 'seed-01', title: '현관 예비 열쇠', description: '현관 도어락 배터리 방전 대비용 금속 열쇠', categoryId: 'cat-item', tags: ['열쇠', '현관', '비상'], location: '신발장 왼쪽 두 번째 서랍', memo: '1년에 한 번 상태 확인', isFavorite: true, targetDate: '2026-12-01', isChecked: false, images: [] },
+      { id: 'seed-02', title: '여권 및 주민등록증 사본', description: '해외여행 및 신분증 분실 시 대비 출력본', categoryId: 'cat-important', tags: ['여권', '신분증', '서류'], location: '책상 위 파란색 서류함', memo: '유효기간 만료 전 갱신', isFavorite: true, targetDate: '2026-12-03', isChecked: true, images: [] },
+      { id: 'seed-03', title: '치과 정기검진 예약', description: '스케일링 및 어금니 상태 점검 예약', categoryId: 'cat-place', tags: ['병원', '치과', '예약'], location: '중앙사거리 메디컬타워 4층', memo: '진료 15분 전 도착', isFavorite: false, targetDate: '2026-12-05', isChecked: false, images: [] },
+      { id: 'seed-04', title: '보일러 분배기 밸브 위치', description: '겨울철 난방 조절용 방별 밸브', categoryId: 'cat-place', tags: ['보일러', '난방', '집'], location: '다용도실 세탁기 옆 벽면', memo: '거실 밸브는 반만 열기', isFavorite: true, targetDate: '2026-12-07', isChecked: false, images: [] },
+      { id: 'seed-05', title: '우산 보관함', description: '장우산 2개와 접이식 우산 보관', categoryId: 'cat-item', tags: ['우산', '비', '외출'], location: '현관문 안쪽 우산꽂이', memo: '젖은 우산은 말린 후 넣기', isFavorite: false, targetDate: '2026-12-08', isChecked: false, images: [] },
+      { id: 'seed-06', title: '비상약 상비통', description: '해열진통제, 밴드, 소화제, 연고 구비', categoryId: 'cat-item', tags: ['약', '구급', '건강'], location: '거실 TV장 우측 상단', memo: '유통기한 반기별 점검', isFavorite: true, targetDate: '2026-12-10', isChecked: true, images: [] },
+      { id: 'seed-07', title: '와이파이 공유기 비밀번호', description: '거실 인터넷 공유기 기본 접속 정보', categoryId: 'cat-important', tags: ['와이파이', '인터넷', '비밀번호'], location: '거실 공유기 하단 스티커', memo: '기기 추가 시 확인', isFavorite: true, targetDate: '2026-12-11', isChecked: false, images: [] },
+      { id: 'seed-08', title: '독서 모임 추천 도서 메모', description: '다음 달 모임에서 이야기 나눌 책 목록', categoryId: 'cat-note', tags: ['독서', '책', '메모'], location: '노트북 메모 앱 / 책상 노트', memo: '짧은 감상 3줄 적어두기', isFavorite: false, targetDate: '2026-12-12', isChecked: false, images: [] },
+      { id: 'seed-09', title: '차량 블랙박스 SD카드', description: '주행 영상 백업용 여분 메모리 카드', categoryId: 'cat-item', tags: ['차량', '블랙박스', 'SD카드'], location: '운전석 글로브박스 안쪽', memo: '월 1회 포맷 여부 확인', isFavorite: false, targetDate: '2026-12-14', isChecked: false, images: [] },
+      { id: 'seed-10', title: '단골 세탁소 위치 및 영업시간', description: '코트 및 니트 드라이클리닝 맡기는 곳', categoryId: 'cat-place', tags: ['세탁소', '의류', '동네'], location: '골목길 코너 화이트세탁', memo: '일요일 휴무', isFavorite: false, targetDate: '2026-12-15', isChecked: true, images: [] },
+      { id: 'seed-11', title: '은행 OTP 카드', description: '계좌 이체 한도 증액 및 보안 인증용', categoryId: 'cat-important', tags: ['은행', 'OTP', '금융'], location: '침대 협탁 서랍 안쪽', memo: '외출 시 지참 주의', isFavorite: true, targetDate: '2026-12-16', isChecked: false, images: [] },
+      { id: 'seed-12', title: '운동화 세탁 및 방수 스프레이', description: '겨울용 스니커즈 관리 용품', categoryId: 'cat-item', tags: ['운동화', '신발', '관리'], location: '현관 하부장 제일 아래칸', memo: '외출 전 20분 전 분사', isFavorite: false, targetDate: '2026-12-17', isChecked: false, images: [] },
+      { id: 'seed-13', title: '선물 아이디어 목록', description: '가족 및 지인 기념일 선물 메모', categoryId: 'cat-note', tags: ['선물', '기념일', '아이디어'], location: '개인 메모장 2페이지', memo: '예산 범위 미리 정하기', isFavorite: false, targetDate: '2026-12-18', isChecked: false, images: [] },
+      { id: 'seed-14', title: '전기차 충전 카드', description: '공용 충전기 결제용 RF 카드', categoryId: 'cat-important', tags: ['충전', '카드', '이동'], location: '차량 센터콘솔 트레이', memo: '분실 시 앱에서 즉시 정지', isFavorite: false, targetDate: '2026-12-19', isChecked: true, images: [] },
+      { id: 'seed-15', title: '조용한 카페 작업 자리', description: '집중해서 글쓰기 좋은 창가 좌석', categoryId: 'cat-place', tags: ['카페', '작업', '장소'], location: '공원 앞 2층 로스터리 카페', memo: '콘센트 좌석 이용 가능', isFavorite: true, targetDate: '2026-12-20', isChecked: false, images: [] },
+      { id: 'seed-16', title: '가전제품 보증서 모음', description: '모니터, 공기청정기, 커피머신 구매 영수증', categoryId: 'cat-important', tags: ['보증서', '가전', '영수증'], location: '거실 수납장 투명 파일', memo: 'AS 접수 시 모델명 확인', isFavorite: false, targetDate: '2026-12-21', isChecked: false, images: [] },
+      { id: 'seed-17', title: '멀티탭 및 여분 충전 케이블', description: 'C타입 케이블 및 3구 멀티탭', categoryId: 'cat-item', tags: ['케이블', '충전기', '전자기기'], location: '책상 아래 플라스틱 바구니', memo: '여행 갈 때 챙기기', isFavorite: false, targetDate: '2026-12-22', isChecked: false, images: [] },
+      { id: 'seed-18', title: '주말 장보기 체크리스트', description: '우유, 계란, 양파, 사과, 올리브오일', categoryId: 'cat-note', tags: ['장보기', '식재료', '주말'], location: '주방 냉장고 옆 자석 메모', memo: '냉장고 재고 먼저 확인', isFavorite: false, targetDate: '2026-12-22', isChecked: true, images: [] },
+      { id: 'seed-19', title: '건전지 AA / AAA 보관함', description: '리모컨 및 도어락 교체용 건전지', categoryId: 'cat-item', tags: ['건전지', '배터리', '생활'], location: '주방 팬트리 두 번째 선반', memo: '방전된 건전지 분리 배출', isFavorite: false, targetDate: '2026-12-24', isChecked: false, images: [] },
+      { id: 'seed-20', title: '연말 정산 증빙 자료 폴더', description: '기부금 영수증 및 의료비 내역 정리', categoryId: 'cat-etc', tags: ['정산', '자료', '기타'], location: '서재 책장 상단 파일박스', memo: '1월 중 최종 취합', isFavorite: true, targetDate: '2026-12-28', isChecked: false, images: [] }
+    ];
+
+    let dbInstance = null;
+
+    const state = {
+      brandName: '기록지',
+      customTodayStr: null,
+      currentView: 'dashboard',
+      previousView: 'dashboard',
+      selectedDetailId: null,
+      editingItemId: null,
+      formImages: [],
+      items: [],
+      categories: [],
+      searches: [],
+      searchQuery: '',
+      searchCategoryFilter: 'ALL',
+      searchSort: 'createdAt_desc',
+      autocompleteIndex: -1,
+      calendarYear: new Date().getFullYear(),
+      calendarMonth: new Date().getMonth(),
+      selectedDateStr: formatDateISO(new Date()),
+      favoritesCategoryFilter: 'ALL',
+      favoritesSort: 'createdAt_desc',
+      photoViewerList: [],
+      photoViewerIndex: 0
+    };
+
+    function getEffectiveTodayISO() {
+      if (state.customTodayStr && /^\d{4}-\d{2}-\d{2}$/.test(state.customTodayStr)) {
+        return state.customTodayStr;
+      }
+      return formatDateISO(new Date());
+    }
+
+    function syncTodayDate() {
+      const todayIso = getEffectiveTodayISO();
+      const [yStr, mStr] = todayIso.split('-');
+      state.calendarYear = Number(yStr);
+      state.calendarMonth = Number(mStr) - 1;
+      state.selectedDateStr = todayIso;
+    }
+
+    function formatDateISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getItemDateKey(item) {
+      if (item.targetDate && /^\d{4}-\d{2}-\d{2}$/.test(item.targetDate)) return item.targetDate;
+      if (item.createdAt) {
+        const dt = new Date(item.createdAt);
+        if (!isNaN(dt.getTime())) return formatDateISO(dt);
+      }
+      return formatDateISO(new Date());
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function extractChosung(text) {
+      let result = '';
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code >= 0xac00 && code <= 0xd7a3) {
+          const idx = Math.floor((code - 0xac00) / 588);
+          result += CHOSUNG_LIST[idx] || text[i];
+        } else {
+          result += text[i];
+        }
+      }
+      return result;
+    }
+
+    function isOnlyChosung(str) {
+      const trimmed = str.trim();
+      if (!trimmed) return false;
+      const chosungSet = new Set(CHOSUNG_LIST);
+      for (let i = 0; i < trimmed.length; i++) {
+        if (!chosungSet.has(trimmed[i])) return false;
+      }
+      return true;
+    }
+
+    function findMatchRange(targetText, query) {
+      if (!targetText || !query) return null;
+      const q = query.trim().toLowerCase();
+      if (!q) return null;
+
+      const lowerTarget = targetText.toLowerCase();
+      const directIdx = lowerTarget.indexOf(q);
+      if (directIdx !== -1) {
+        return { start: directIdx, end: directIdx + q.length };
+      }
+
+      if (isOnlyChosung(q)) {
+        const choTarget = extractChosung(targetText).toLowerCase();
+        const choIdx = choTarget.indexOf(q);
+        if (choIdx !== -1) {
+          return { start: choIdx, end: choIdx + q.length };
+        }
+      }
+      return null;
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text || '');
+      const q = (query || '').trim();
+      if (!q || !safe) return safe;
+
+      const lowerRaw = String(text);
+      const idx = lowerRaw.toLowerCase().indexOf(q.toLowerCase());
+      if (idx !== -1) {
+        const before = escapeHtml(lowerRaw.slice(0, idx));
+        const match = escapeHtml(lowerRaw.slice(idx, idx + q.length));
+        const after = escapeHtml(lowerRaw.slice(idx + q.length));
+        return `${before}<mark class="hl">${match}</mark>${after}`;
+      }
+
+      if (isOnlyChosung(q)) {
+        const choStr = extractChosung(lowerRaw);
+        const choIdx = choStr.indexOf(q);
+        if (choIdx !== -1) {
+          const before = escapeHtml(lowerRaw.slice(0, choIdx));
+          const match = escapeHtml(lowerRaw.slice(choIdx, choIdx + q.length));
+          const after = escapeHtml(lowerRaw.slice(choIdx + q.length));
+          return `${before}<mark class="hl">${match}</mark>${after}`;
+        }
+      }
+      return safe;
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (dbInstance) return resolve(dbInstance);
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_ITEMS)) {
+            db.createObjectStore(STORE_ITEMS, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(STORE_CATEGORIES)) {
+            db.createObjectStore(STORE_CATEGORIES, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(STORE_SEARCHES)) {
+            db.createObjectStore(STORE_SEARCHES, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(STORE_META)) {
+            db.createObjectStore(STORE_META, { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function dbGetAll(storeName) {
+      return new Promise(async (resolve, reject) => {
+        try {
+          const db = await openDB();
+          const tx = db.transaction(storeName, 'readonly');
+          const store = tx.objectStore(storeName);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function dbGet(storeName, key) {
+      return new Promise(async (resolve, reject) => {
+        try {
+          const db = await openDB();
+          const tx = db.transaction(storeName, 'readonly');
+          const store = tx.objectStore(storeName);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function dbPut(storeName, value) {
+      return new Promise(async (resolve, reject) => {
+        try {
+          const db = await openDB();
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          store.put(value);
+          tx.oncomplete = () => resolve(value);
+          tx.onerror = () => reject(tx.error);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function dbDelete(storeName, key) {
+      return new Promise(async (resolve, reject) => {
+        try {
+          const db = await openDB();
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          store.delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function dbClear(storeName) {
+      return new Promise(async (resolve, reject) => {
+        try {
+          const db = await openDB();
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          store.clear();
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const palette =
+        type === 'success'
+          ? 'bg-emerald-600 text-white'
+          : type === 'error'
+          ? 'bg-rose-600 text-white'
+          : 'bg-slate-900 text-white';
+      el.className = `${palette} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold transition-all duration-200 pointer-events-auto`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-1');
+        setTimeout(() => el.remove(), 220);
+      }, 2400);
+    }
+
+    function openConfirmModal({ title = '확인', message = '', okText = '확인', cancelText = '취소', danger = false }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirmDialogModal');
+        const titleEl = document.getElementById('confirmDialogTitle');
+        const msgEl = document.getElementById('confirmDialogMessage');
+        const okBtn = document.getElementById('confirmDialogOkBtn');
+        const cancelBtn = document.getElementById('confirmDialogCancelBtn');
+
+        titleEl.textContent = title;
+        msgEl.innerHTML = `<p>${escapeHtml(message)}</p>`;
+        okBtn.textContent = okText;
+        cancelBtn.textContent = cancelText;
+        cancelBtn.classList.remove('hidden');
+
+        okBtn.className = danger
+          ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition cursor-pointer'
+          : 'px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer';
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          modal.removeEventListener('click', onBackdrop);
+          resolve(result);
+        };
+
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+        const onBackdrop = (e) => {
+          if (e.target === modal) cleanup(false);
+        };
+
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+        modal.addEventListener('click', onBackdrop);
+      });
+    }
+
+    // =========================================================
+    // 2. 초기 시드 및 데이터 로드 (삭제 내역 보존)
+    // =========================================================
+    async function seedInitialDataIfNeeded() {
+      const seedFlag = await dbGet(STORE_META, 'seeded_v1');
+      const existingCats = await dbGetAll(STORE_CATEGORIES);
+
+      if (existingCats.length === 0) {
+        const now = new Date().toISOString();
+        for (const cat of DEFAULT_CATEGORIES) {
+          await dbPut(STORE_CATEGORIES, { ...cat, createdAt: now });
+        }
+      }
+
+      if (!seedFlag) {
+        const baseTime = Date.now() - SAMPLE_ITEMS.length * 60000;
+        for (let i = 0; i < SAMPLE_ITEMS.length; i++) {
+          const s = SAMPLE_ITEMS[i];
+          const ts = new Date(baseTime + i * 60000).toISOString();
+          await dbPut(STORE_ITEMS, {
+            ...s,
+            createdAt: ts,
+            updatedAt: ts
+          });
+        }
+        await dbPut(STORE_META, { key: 'seeded_v1', value: true, seededAt: new Date().toISOString() });
+      }
+
+      const brandMeta = await dbGet(STORE_META, 'brandName');
+      if (brandMeta && brandMeta.value) {
+        state.brandName = brandMeta.value;
+      }
+
+      const customTodayMeta = await dbGet(STORE_META, 'customTodayStr');
+      if (customTodayMeta && customTodayMeta.value) {
+        state.customTodayStr = customTodayMeta.value;
+        syncTodayDate();
+      }
+    }
+
+    async function reloadAllState() {
+      state.items = await dbGetAll(STORE_ITEMS);
+      state.categories = await dbGetAll(STORE_CATEGORIES);
+      state.searches = (await dbGetAll(STORE_SEARCHES)).sort((a, b) =>
+        (b.searchedAt || '').localeCompare(a.searchedAt || '')
+      );
+      applyBrandNameUI();
+    }
+
+    function applyBrandNameUI() {
+      document.getElementById('headerBrandName').textContent = state.brandName;
+      const drawerBrand = document.getElementById('drawerBrandName');
+      if (drawerBrand) drawerBrand.textContent = `${state.brandName} 메뉴`;
+      document.title = `${state.brandName} - 개인 기억 저장소`;
+      const input = document.getElementById('settingsBrandNameInput');
+      if (input) input.value = state.brandName;
+    }
+
+    function setLeftDrawerOpen(isOpen) {
+      const drawer = document.getElementById('mobileNavDrawer');
+      const backdrop = document.getElementById('leftDrawerBackdrop');
+      if (!drawer || !backdrop) return;
+      if (isOpen) {
+        backdrop.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          drawer.classList.remove('-translate-x-full');
+          drawer.classList.add('translate-x-0');
+        });
+      } else {
+        drawer.classList.remove('translate-x-0');
+        drawer.classList.add('-translate-x-full');
+        setTimeout(() => {
+          if (drawer.classList.contains('-translate-x-full')) {
+            backdrop.classList.add('hidden');
+          }
+        }, 200);
+      }
+    }
+
+    function getCategoryName(categoryId) {
+      const found = state.categories.find((c) => c.id === categoryId);
+      return found ? found.name : '기타';
+    }
+
+    // =========================================================
+    // 3. 화면 전환 및 뒤로가기 처리
+    // =========================================================
+    function switchView(viewName, options = {}) {
+      syncTodayDate();
+      if (state.currentView !== viewName && !options.skipHistory) {
+        state.previousView = state.currentView;
+      }
+      state.currentView = viewName;
+
+      document.querySelectorAll('.app-view').forEach((el) => {
+        el.classList.add('hidden');
+      });
+      const targetView = document.getElementById(`view-${viewName}`);
+      if (targetView) targetView.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'nav-btn px-3 py-2 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 transition cursor-pointer'
+          : 'nav-btn px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer';
+      });
+
+      setLeftDrawerOpen(false);
+
+      if (viewName === 'dashboard') renderDashboard();
+      else if (viewName === 'all-items') renderAllItemsView();
+      else if (viewName === 'search') renderSearchResultsView();
+      else if (viewName === 'favorites') renderFavoritesView();
+      else if (viewName === 'categories') renderCategoriesView();
+      else if (viewName === 'settings') renderSettingsView();
+
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goBackToDashboard() {
+      switchView('dashboard', { skipHistory: true });
+    }
+
+    // =========================================================
+    // 4. 메인 대시보드 및 소형 달력 (붉은 점 수량 표시, 완료 파란색, 즐겨찾기 노란색)
+    // =========================================================
+    function renderDashboard() {
+      const totalCount = state.items.length;
+      const favCount = state.items.filter((i) => !!i.isFavorite).length;
+      const photoCount = state.items.filter((i) => Array.isArray(i.images) && i.images.length > 0).length;
+      const catCount = state.categories.length;
+
+      document.getElementById('statTotalCount').textContent = totalCount.toLocaleString();
+      document.getElementById('statFavoriteCount').textContent = favCount.toLocaleString();
+      document.getElementById('dashboardFavBadge').textContent = `${favCount}개`;
+      document.getElementById('statPhotoCount').textContent = photoCount.toLocaleString();
+      document.getElementById('statCategoryCount').textContent = catCount.toLocaleString();
+
+      const effectiveToday = getEffectiveTodayISO();
+      const todayBadge = document.getElementById('customTodayBadge');
+      if (todayBadge) todayBadge.textContent = effectiveToday;
+      const todayInput = document.getElementById('editTodayDateInput');
+      if (todayInput) todayInput.value = effectiveToday;
+
+      renderMiniCalendar();
+      renderSelectedDateItems();
+      renderDashboardCategories();
+      renderRecentSearches();
+      lucide.createIcons();
+    }
+
+    function renderMiniCalendar() {
+      const year = state.calendarYear;
+      const month = state.calendarMonth;
+      document.getElementById('calendarMonthLabel').textContent = `${year}년 ${month + 1}월`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const lastDate = new Date(year, month + 1, 0).getDate();
+      const todayStr = getEffectiveTodayISO();
+
+      const countByDate = {};
+      const itemsByDate = {};
+      state.items.forEach((item) => {
+        const key = getItemDateKey(item);
+        countByDate[key] = (countByDate[key] || 0) + 1;
+        if (!itemsByDate[key]) itemsByDate[key] = [];
+        itemsByDate[key].push(item);
+      });
+
+      const grid = document.getElementById('miniCalendarGrid');
+      let html = '';
+
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="h-10 rounded-lg"></div>`;
+      }
+
+      for (let day = 1; day <= lastDate; day++) {
+        const mStr = String(month + 1).padStart(2, '0');
+        const dStr = String(day).padStart(2, '0');
+        const dateIso = `${year}-${mStr}-${dStr}`;
+        const dayItems = itemsByDate[dateIso] || [];
+        const itemCount = dayItems.length;
+        const isSelected = state.selectedDateStr === dateIso;
+        const isToday = dateIso === todayStr;
+
+        // 완료(isChecked)는 파란색, 즐겨찾기(isFavorite)는 노란색, 그 외 일반 기록은 빨간색 점으로 표시
+        const visibleDots = dayItems.slice(0, 5).map((it) => {
+          if (it.isChecked) {
+            return '<span class="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block" title="완료"></span>';
+          }
+          if (it.isFavorite) {
+            return '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block" title="즐겨찾기"></span>';
+          }
+          return '<span class="w-1.5 h-1.5 rounded-full bg-rose-500 inline-block" title="기록"></span>';
+        });
+
+        const dotsHtml =
+          visibleDots.length > 0
+            ? `<div class="flex items-center justify-center gap-0.5 mt-0.5 h-1.5" title="${itemCount}건 기록됨">
+                ${visibleDots.join('')}
+                ${itemCount > 5 ? '<span class="text-[9px] leading-none font-bold text-slate-600">+</span>' : ''}
+               </div>`
+            : `<div class="h-1.5 mt-0.5"></div>`;
+
+        const activeStyle = isSelected
+          ? 'bg-indigo-600 text-white font-bold shadow-xs'
+          : isToday
+          ? 'bg-indigo-50 text-indigo-700 font-bold border border-indigo-200 hover:bg-indigo-100'
+          : 'text-slate-700 hover:bg-slate-100';
+
+        html += `
+          <button
+            type="button"
+            onclick="selectCalendarDate('${dateIso}')"
+            class="h-10 rounded-lg flex flex-col items-center justify-center text-xs transition cursor-pointer ${activeStyle}"
+          >
+            <span class="leading-none">${day}</span>
+            ${dotsHtml}
+          </button>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function selectCalendarDate(dateIso) {
+      state.selectedDateStr = dateIso;
+      renderMiniCalendar();
+      renderSelectedDateItems();
+      lucide.createIcons();
+    }
+
+    function renderSelectedDateItems() {
+      const targetDate = state.selectedDateStr;
+      document.getElementById('selectedDateLabel').textContent = targetDate;
+      const listEl = document.getElementById('selectedDateItemsList');
+
+      const matching = state.items.filter((item) => getItemDateKey(item) === targetDate);
+      document.getElementById('selectedDateCount').textContent = matching.length;
+
+      if (matching.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-400 text-center">
+            선택한 날짜에 등록된 기록이 없습니다.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = matching
+        .map((item) => {
+          const rowStyle = item.isChecked
+            ? 'bg-blue-50 hover:bg-blue-100/80 border-blue-200'
+            : item.isFavorite
+            ? 'bg-amber-50 hover:bg-amber-100/80 border-amber-200'
+            : 'bg-slate-50 hover:bg-slate-100/80 border-slate-200/70';
+
+          const titleStyle = item.isChecked
+            ? 'line-through text-blue-700 font-bold'
+            : item.isFavorite
+            ? 'text-amber-950 font-bold hover:text-amber-700'
+            : 'text-slate-800 font-semibold hover:text-indigo-600';
+
+          return `
+            <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2 transition ${rowStyle}">
+              <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer" onclick="event.stopPropagation()">
+                <input
+                  type="checkbox"
+                  ${item.isChecked ? 'checked' : ''}
+                  onchange="toggleItemChecked('${item.id}', event)"
+                  class="w-4 h-4 rounded border-slate-300 text-blue-600 accent-blue-600 focus:ring-blue-500 shrink-0"
+                />
+                <button
+                  type="button"
+                  onclick="openItemDetail('${item.id}')"
+                  class="text-left text-xs sm:text-sm truncate ${titleStyle}"
+                >
+                  ${escapeHtml(item.title)}
+                </button>
+              </label>
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onclick="toggleFavorite('${item.id}', event)"
+                  class="p-1 rounded-lg hover:bg-amber-200/60 transition cursor-pointer"
+                  title="즐겨찾기 토글"
+                >
+                  <i data-lucide="star" class="w-3.5 h-3.5 ${item.isFavorite ? 'text-amber-500 fill-amber-400' : 'text-slate-300'}"></i>
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteItemById('${item.id}', event)"
+                  class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                  title="기록 삭제"
+                >
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderDashboardCategories() {
+      const grid = document.getElementById('dashboardCategoryGrid');
+      if (state.categories.length === 0) {
+        grid.innerHTML = `<p class="text-sm text-slate-400 col-span-2 py-4">카테고리가 없습니다. 새 카테고리를 추가해 보세요.</p>`;
+        return;
+      }
+
+      grid.innerHTML = state.categories
+        .map((cat) => {
+          const count = state.items.filter((item) => item.categoryId === cat.id).length;
+          return `
+            <button
+              type="button"
+              onclick="openCategoryItems('${cat.id}')"
+              class="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-indigo-50/60 hover:border-indigo-300 flex items-center justify-between gap-2 text-left transition cursor-pointer"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-lg bg-white border border-slate-200/80 text-indigo-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="folder" class="w-4 h-4"></i>
+                </span>
+                <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(cat.name)}</span>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200/80 text-xs font-bold text-slate-700 shrink-0">
+                ${count}개
+              </span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================
+    // 5. 정보 카드 렌더링 (완료 파란색, 즐겨찾기 노란색)
+    // =========================================================
+    function renderItemCard(item, highlightQuery = '', options = {}) {
+      const catName = getCategoryName(item.categoryId);
+      const hasImages = Array.isArray(item.images) && item.images.length > 0;
+      const dateStr = getItemDateKey(item);
+      const isFav = !!item.isFavorite;
+      const isChecked = !!item.isChecked;
+
+      // 완료 체크는 파란색 우선, 즐겨찾기는 노란색으로 시각 구분
+      const cardStyle = isChecked
+        ? 'bg-blue-50/90 rounded-2xl border border-blue-200 shadow-sm hover:border-blue-400 hover:shadow transition flex flex-col justify-between overflow-hidden'
+        : isFav || options.yellowCard
+        ? 'bg-amber-50/90 rounded-2xl border border-amber-200 shadow-sm hover:border-amber-400 hover:shadow transition flex flex-col justify-between overflow-hidden'
+        : 'bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:border-indigo-300 hover:shadow transition flex flex-col justify-between overflow-hidden';
+
+      const footerStyle = isChecked
+        ? 'px-4 sm:px-5 py-2.5 bg-blue-100/70 border-t border-blue-200/80 flex items-center justify-between text-xs'
+        : isFav || options.yellowCard
+        ? 'px-4 sm:px-5 py-2.5 bg-amber-100/70 border-t border-amber-200/80 flex items-center justify-between text-xs'
+        : 'px-4 sm:px-5 py-2.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between text-xs';
+
+      const titleStyle = isChecked
+        ? 'line-through text-blue-700 hover:text-blue-900'
+        : isFav || options.yellowCard
+        ? 'text-amber-950 hover:text-amber-700'
+        : 'text-slate-900 hover:text-indigo-600';
+
+      const tagChipStyle = isChecked
+        ? 'bg-blue-100 text-blue-800'
+        : isFav || options.yellowCard
+        ? 'bg-amber-100 text-amber-900'
+        : 'bg-slate-100 text-slate-600';
+
+      const tagsHtml = Array.isArray(item.tags) && item.tags.length > 0
+        ? item.tags
+            .slice(0, 4)
+            .map((t) => `<span class="px-2 py-0.5 rounded-md ${tagChipStyle} text-[11px]">#${highlightText(t, highlightQuery)}</span>`)
+            .join('')
+        : '';
+
+      return `
+        <article class="${cardStyle}">
+          <div class="p-4 sm:p-5 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <label class="flex items-start gap-2.5 min-w-0 flex-1 cursor-pointer" onclick="event.stopPropagation()">
+                <input
+                  type="checkbox"
+                  ${isChecked ? 'checked' : ''}
+                  onchange="toggleItemChecked('${item.id}', event)"
+                  class="mt-1 w-4 h-4 rounded border-slate-300 text-blue-600 accent-blue-600 focus:ring-blue-500 shrink-0"
+                />
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span class="px-2 py-0.5 rounded-md ${isChecked ? 'bg-blue-100 text-blue-800' : 'bg-indigo-50 text-indigo-700'} text-[11px] font-semibold">
+                      ${highlightText(catName, highlightQuery)}
+                    </span>
+                    <span class="text-[11px] ${isChecked ? 'text-blue-600 font-medium' : 'text-slate-400'}">${escapeHtml(dateStr)}</span>
+                    ${
+                      isChecked
+                        ? `<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">완료</span>`
+                        : ''
+                    }
+                  </div>
+                  <h3
+                    onclick="openItemDetail('${item.id}')"
+                    class="text-base font-bold leading-snug cursor-pointer ${titleStyle}"
+                  >
+                    ${highlightText(item.title, highlightQuery)}
+                  </h3>
+                </div>
+              </label>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onclick="toggleFavorite('${item.id}', event)"
+                  class="p-1.5 rounded-lg hover:bg-amber-200/70 transition cursor-pointer"
+                  title="${isFav ? '별을 눌러 즐겨찾기 삭제' : '별을 눌러 즐겨찾기 추가'}"
+                  aria-label="즐겨찾기 토글"
+                >
+                  <i data-lucide="star" class="w-4 h-4 ${isFav ? 'text-amber-500 fill-amber-400' : 'text-slate-300'}"></i>
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteItemById('${item.id}', event)"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                  title="기록 삭제"
+                  aria-label="기록 삭제"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            ${
+              item.description
+                ? `<p onclick="openItemDetail('${item.id}')" class="text-xs sm:text-sm ${isChecked ? 'text-blue-900/75' : 'text-slate-600'} line-clamp-2 cursor-pointer">${highlightText(item.description, highlightQuery)}</p>`
+                : ''
+            }
+
+            ${
+              item.location
+                ? `<div class="flex items-center gap-1.5 text-xs ${isChecked ? 'text-blue-800/80' : 'text-slate-500'}">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 ${isChecked ? 'text-blue-600' : 'text-indigo-500'} shrink-0"></i>
+                    <span class="truncate">${highlightText(item.location, highlightQuery)}</span>
+                   </div>`
+                : ''
+            }
+
+            ${
+              hasImages
+                ? `<div class="pt-1 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onclick="openPhotoViewerForItem('${item.id}', 0, event)"
+                      class="relative group rounded-xl overflow-hidden border border-slate-200 w-16 h-16 shrink-0 cursor-pointer"
+                    >
+                      <img src="${item.images[0]}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover" />
+                      ${
+                        item.images.length > 1
+                          ? `<span class="absolute bottom-0.5 right-0.5 px-1.5 py-0.2 rounded bg-slate-900/75 text-white text-[10px] font-bold">+${item.images.length - 1}</span>`
+                          : ''
+                      }
+                    </button>
+                    <button
+                      type="button"
+                      onclick="openPhotoViewerForItem('${item.id}', 0, event)"
+                      class="text-xs font-semibold text-purple-600 hover:text-purple-800 inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                      <span>사진 열람 (${item.images.length}장)</span>
+                    </button>
+                   </div>`
+                : ''
+            }
+
+            ${tagsHtml ? `<div class="flex flex-wrap gap-1 pt-0.5">${tagsHtml}</div>` : ''}
+          </div>
+
+          <div class="${footerStyle}">
+            <button
+              type="button"
+              onclick="openItemDetail('${item.id}')"
+              class="font-semibold ${isChecked ? 'text-blue-700 hover:text-blue-900' : 'text-indigo-600 hover:text-indigo-800'} cursor-pointer"
+            >
+              상세 열람 →
+            </button>
+            <button
+              type="button"
+              onclick="openEditItemModal('${item.id}', event)"
+              class="${isChecked ? 'text-blue-800/80 hover:text-blue-950' : 'text-slate-500 hover:text-slate-800'} font-medium cursor-pointer"
+            >
+              수정
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================
+    // 6. 전체 정보 열람 & 즐겨찾기 열람
+    // =========================================================
+    function getFilteredAndSortedItems({ query = '', categoryId = 'ALL', sort = 'createdAt_desc' }) {
+      const q = (query || '').trim().toLowerCase();
+      let list = state.items.filter((item) => {
+        if (categoryId && categoryId !== 'ALL' && item.categoryId !== categoryId) return false;
+        if (!q) return true;
+
+        const catName = getCategoryName(item.categoryId);
+        const fields = [
+          item.title || '',
+          item.description || '',
+          item.location || '',
+          item.memo || '',
+          catName,
+          ...(Array.isArray(item.tags) ? item.tags : [])
+        ];
+
+        return fields.some((f) => findMatchRange(f, q) !== null);
+      });
+
+      if (sort === 'createdAt_asc') {
+        list.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+      } else if (sort === 'title_asc') {
+        list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ko'));
+      } else {
+        list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      }
+      return list;
+    }
+
+    function renderAllItemsView() {
+      const catSelect = document.getElementById('allItemsCategoryFilter');
+      const currentSelectedCat = state.searchCategoryFilter;
+
+      catSelect.innerHTML =
+        `<option value="ALL">모든 카테고리</option>` +
+        state.categories
+          .map((c) => `<option value="${c.id}" ${c.id === currentSelectedCat ? 'selected' : ''}>${escapeHtml(c.name)}</option>`)
+          .join('');
+
+      document.getElementById('allItemsSortSelect').value = state.searchSort;
+
+      const favTotalCount = state.items.filter((i) => !!i.isFavorite).length;
+      const favSummaryBadge = document.getElementById('allItemsFavSummaryBadge');
+      if (favSummaryBadge) {
+        favSummaryBadge.innerHTML = `
+          <i data-lucide="star" class="w-4 h-4 text-amber-500 fill-amber-400"></i>
+          <span>즐겨찾기 ${favTotalCount}개</span>
+        `;
+      }
+
+      const results = getFilteredAndSortedItems({
+        query: '',
+        categoryId: state.searchCategoryFilter,
+        sort: state.searchSort
+      });
+
+      const summaryEl = document.getElementById('allItemsSummaryText');
+      summaryEl.innerHTML = `저장된 전체 정보 총 <strong>${results.length}</strong>건 · 즐겨찾기 <strong>${favTotalCount}</strong>개 (최신 정보순 정렬 · 완료 파란색 / 즐겨찾기 노란색)`;
+
+      const grid = document.getElementById('allItemsGrid');
+      if (results.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200/80 p-10 text-center space-y-3">
+            <p class="text-sm text-slate-500">표시할 정보가 없습니다.</p>
+            <button
+              type="button"
+              onclick="openAddItemModal()"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer"
+            >
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>새 정보 등록</span>
+            </button>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = results.map((item) => renderItemCard(item, '')).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    function renderFavoritesView() {
+      const allFavs = state.items.filter((i) => !!i.isFavorite);
+      const catSelect = document.getElementById('favoritesCategoryFilter');
+      const currentSelectedCat = state.favoritesCategoryFilter;
+
+      catSelect.innerHTML =
+        `<option value="ALL">모든 카테고리</option>` +
+        state.categories
+          .map((c) => `<option value="${c.id}" ${c.id === currentSelectedCat ? 'selected' : ''}>${escapeHtml(c.name)}</option>`)
+          .join('');
+      document.getElementById('favoritesSortSelect').value = state.favoritesSort;
+
+      let favs = allFavs.filter((item) => {
+        if (state.favoritesCategoryFilter && state.favoritesCategoryFilter !== 'ALL') {
+          return item.categoryId === state.favoritesCategoryFilter;
+        }
+        return true;
+      });
+
+      if (state.favoritesSort === 'createdAt_asc') {
+        favs.sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+      } else if (state.favoritesSort === 'title_asc') {
+        favs.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ko'));
+      } else {
+        favs.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      }
+
+      document.getElementById('favoritesPageCount').innerHTML = `
+        <i data-lucide="star" class="w-4 h-4 text-amber-600 fill-amber-400"></i>
+        <span>즐겨찾기 ${allFavs.length}개</span>
+      `;
+      document.getElementById('favoritesSummaryText').innerHTML =
+        `전체 즐겨찾기 <strong>${allFavs.length}</strong>개 · 현재 표시 <strong>${favs.length}</strong>건 (즐겨찾기 노란색 / 완료 체크 파란색)`;
+
+      const grid = document.getElementById('favoritesPageGrid');
+
+      if (favs.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-amber-50/70 rounded-2xl border border-amber-200 p-10 text-center space-y-2">
+            <p class="text-sm text-amber-950 font-medium">조건에 맞는 즐겨찾기 항목이 없습니다.</p>
+            <p class="text-xs text-amber-800/75">정보 카드의 별 아이콘을 누르면 즐겨찾기에 추가됩니다.</p>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = favs.map((item) => renderItemCard(item, '', { yellowCard: true })).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function openFavoritesViewerModal() {
+      state.favoritesCategoryFilter = 'ALL';
+      state.favoritesSort = 'createdAt_desc';
+      switchView('favorites');
+    }
+
+    // =========================================================
+    // 7. 통합 검색 & 자동완성 (이름 -> 내용 -> 위치 -> 카테고리 우선순위)
+    // =========================================================
+    function scoreItemForAutocomplete(item, rawQuery) {
+      const q = rawQuery.trim();
+      if (!q) return null;
+      const catName = getCategoryName(item.categoryId);
+      const contentText = [
+        item.description || '',
+        item.memo || '',
+        ...(Array.isArray(item.tags) ? item.tags : [])
+      ].join(' ');
+
+      if (findMatchRange(item.title || '', q)) {
+        return { priority: 1, matchedField: '이름', snippet: item.description || item.location || catName };
+      }
+      if (findMatchRange(contentText, q)) {
+        const matchedTag = (Array.isArray(item.tags) ? item.tags : []).find((t) => findMatchRange(t, q));
+        const snippet = matchedTag ? `태그 #${matchedTag}` : item.description || item.memo || catName;
+        return { priority: 2, matchedField: '내용', snippet };
+      }
+      if (findMatchRange(item.location || '', q)) {
+        return { priority: 3, matchedField: '위치', snippet: item.location };
+      }
+      if (findMatchRange(catName, q)) {
+        return { priority: 4, matchedField: '카테고리', snippet: `카테고리: ${catName}` };
+      }
+      return null;
+    }
+
+    function getAutocompleteResults(rawQuery) {
+      const q = rawQuery.trim();
+      if (!q) return [];
+      const matches = [];
+      for (const item of state.items) {
+        const scored = scoreItemForAutocomplete(item, q);
+        if (scored) {
+          matches.push({ item, ...scored });
+        }
+      }
+      matches.sort((a, b) => {
+        if (a.priority !== b.priority) return a.priority - b.priority;
+        return (b.item.createdAt || '').localeCompare(a.item.createdAt || '');
+      });
+      return matches;
+    }
+
+    function renderAutocompleteDropdown() {
+      const input = document.getElementById('globalSearchInput');
+      const dropdown = document.getElementById('autocompleteDropdown');
+      const listEl = document.getElementById('autocompleteList');
+      const trimmed = input.value.trim();
+
+      if (!trimmed) {
+        dropdown.classList.add('hidden');
+        state.autocompleteIndex = -1;
+        return;
+      }
+
+      const matches = getAutocompleteResults(trimmed).slice(0, 8);
+      state.autocompleteIndex = -1;
+
+      if (matches.length === 0) {
+        listEl.innerHTML = `<div class="p-5 text-center text-sm text-slate-400">'${escapeHtml(trimmed)}'과(와) 일치하는 기록이 없습니다.</div>`;
+      } else {
+        listEl.innerHTML = matches
+          .map((m, idx) => {
+            const { item, matchedField, snippet } = m;
+            const catName = getCategoryName(item.categoryId);
+            const thumb =
+              Array.isArray(item.images) && item.images.length > 0
+                ? `<img src="${item.images[0]}" alt="" class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0" />`
+                : `<div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-400 flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-4 h-4"></i></div>`;
+
+            return `
+              <button
+                type="button"
+                data-ac-index="${idx}"
+                onclick="selectAutocompleteItem('${item.id}')"
+                class="ac-item w-full px-4 py-3 text-left hover:bg-indigo-50/70 flex items-center justify-between gap-3 transition cursor-pointer"
+              >
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  ${thumb}
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm font-bold ${item.isChecked ? 'line-through text-blue-700' : 'text-slate-900'} truncate">${highlightText(item.title, trimmed)}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-bold shrink-0">${matchedField}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 truncate mt-0.5">${highlightText(snippet, trimmed)}</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-medium text-slate-400 shrink-0">${highlightText(catName, trimmed)}</span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      dropdown.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function selectAutocompleteItem(itemId) {
+      document.getElementById('autocompleteDropdown').classList.add('hidden');
+      const q = document.getElementById('globalSearchInput').value.trim();
+      if (q) recordSearchKeyword(q);
+      openItemDetail(itemId);
+    }
+
+    async function recordSearchKeyword(keyword) {
+      const clean = keyword.trim();
+      if (!clean) return;
+      const existing = state.searches.find((s) => s.keyword.toLowerCase() === clean.toLowerCase());
+      if (existing) {
+        existing.searchedAt = new Date().toISOString();
+        await dbPut(STORE_SEARCHES, existing);
+      } else {
+        await dbPut(STORE_SEARCHES, {
+          id: `srch-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          keyword: clean,
+          searchedAt: new Date().toISOString()
+        });
+      }
+      state.searches = (await dbGetAll(STORE_SEARCHES)).sort((a, b) =>
+        (b.searchedAt || '').localeCompare(a.searchedAt || '')
+      );
+      renderRecentSearches();
+    }
+
+    function renderRecentSearches() {
+      const listEl = document.getElementById('recentSearchesList');
+      const clearAllBtn = document.getElementById('clearAllRecentSearchesBtn');
+      const topList = state.searches.slice(0, 6);
+
+      if (topList.length === 0) {
+        listEl.innerHTML = `<span class="text-slate-400">최근 검색어 없음</span>`;
+        clearAllBtn.classList.add('hidden');
+        return;
+      }
+
+      clearAllBtn.classList.remove('hidden');
+      listEl.innerHTML =
+        `<span class="text-slate-400 mr-1">최근 검색:</span>` +
+        topList
+          .map(
+            (s) => `
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-medium">
+            <button type="button" onclick="applyRecentSearch('${escapeHtml(s.keyword)}')" class="hover:text-indigo-600 cursor-pointer">${escapeHtml(s.keyword)}</button>
+            <button type="button" onclick="deleteRecentSearch('${s.id}', event)" class="text-slate-400 hover:text-rose-600 cursor-pointer" title="삭제">×</button>
+          </span>
+        `
+          )
+          .join('');
+    }
+
+    function applyRecentSearch(kw) {
+      const input = document.getElementById('globalSearchInput');
+      input.value = kw;
+      state.searchQuery = kw;
+      document.getElementById('clearSearchBtn').classList.remove('hidden');
+      openSearchResultsView(kw);
+    }
+
+    async function deleteRecentSearch(id, event) {
+      if (event) event.stopPropagation();
+      await dbDelete(STORE_SEARCHES, id);
+      state.searches = state.searches.filter((s) => s.id !== id);
+      renderRecentSearches();
+    }
+
+    function openSearchResultsView(queryText) {
+      const q = (queryText ?? document.getElementById('globalSearchInput').value).trim();
+      state.searchQuery = q;
+      if (q) recordSearchKeyword(q);
+      document.getElementById('autocompleteDropdown').classList.add('hidden');
+      switchView('search');
+    }
+
+    function renderSearchResultsView() {
+      const q = state.searchQuery.trim();
+      const catSelect = document.getElementById('searchCategoryFilter');
+      catSelect.innerHTML =
+        `<option value="ALL">모든 카테고리</option>` +
+        state.categories
+          .map((c) => `<option value="${c.id}" ${c.id === state.searchCategoryFilter ? 'selected' : ''}>${escapeHtml(c.name)}</option>`)
+          .join('');
+      document.getElementById('searchSortSelect').value = state.searchSort;
+
+      const results = getFilteredAndSortedItems({
+        query: q,
+        categoryId: state.searchCategoryFilter,
+        sort: state.searchSort
+      });
+
+      document.getElementById('searchResultsMeta').innerHTML = q
+        ? `검색어 '<strong>${escapeHtml(q)}</strong>' 일치 결과 총 <strong>${results.length}</strong>건`
+        : `전체 검색 결과 총 <strong>${results.length}</strong>건`;
+
+      const grid = document.getElementById('searchResultsGrid');
+      if (results.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200/80 p-10 text-center text-sm text-slate-500">검색 조건에 맞는 정보가 없습니다.</div>`;
+      } else {
+        grid.innerHTML = results.map((item) => renderItemCard(item, q)).join('');
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // 8. 상세 화면, 사진 열람, 체크/즐겨찾기/삭제 처리
+    // =========================================================
+    function openItemDetail(itemId) {
+      const item = state.items.find((i) => i.id === itemId);
+      if (!item) {
+        showToast('해당 기록을 찾을 수 없습니다.', 'error');
+        return;
+      }
+      state.selectedDetailId = itemId;
+      switchView('detail');
+
+      const actionsEl = document.getElementById('detailActionButtons');
+      actionsEl.innerHTML = `
+        <button
+          type="button"
+          onclick="toggleFavorite('${item.id}')"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border ${
+            item.isFavorite ? 'bg-amber-100 border-amber-300 text-amber-950' : 'border-slate-200 hover:bg-amber-50 text-slate-700'
+          } text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <i data-lucide="star" class="w-4 h-4 ${item.isFavorite ? 'text-amber-500 fill-amber-400' : 'text-slate-400'}"></i>
+          <span>${item.isFavorite ? '즐겨찾기 해제' : '즐겨찾기'}</span>
+        </button>
+        <button
+          type="button"
+          onclick="openEditItemModal('${item.id}')"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <i data-lucide="pencil" class="w-4 h-4"></i>
+          <span>수정</span>
+        </button>
+        <button
+          type="button"
+          onclick="deleteItemById('${item.id}')"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>삭제</span>
+        </button>
+      `;
+
+      const imagesHtml =
+        Array.isArray(item.images) && item.images.length > 0
+          ? `<div class="space-y-2">
+              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">첨부 사진 (${item.images.length}장)</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                ${item.images
+                  .map(
+                    (src, idx) => `
+                  <button
+                    type="button"
+                    onclick="openPhotoViewerForItem('${item.id}', ${idx})"
+                    class="group relative aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-100 cursor-pointer"
+                  >
+                    <img src="${src}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition" />
+                    <span class="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold">확대 보기</span>
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>`
+          : '';
+
+      const tagsHtml =
+        Array.isArray(item.tags) && item.tags.length > 0
+          ? `<div class="flex flex-wrap gap-1.5">
+              ${item.tags.map((t) => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">#${escapeHtml(t)}</span>`).join('')}
+             </div>`
+          : `<span class="text-xs text-slate-400">등록된 태그 없음</span>`;
+
+      document.getElementById('detailContentBody').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">${escapeHtml(getCategoryName(item.categoryId))}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">날짜: ${escapeHtml(getItemDateKey(item))}</span>
+            ${
+              item.isFavorite
+                ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">즐겨찾기</span>`
+                : ''
+            }
+          </div>
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl ${
+            item.isChecked ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-slate-50 border-slate-200 text-slate-700'
+          } border text-xs sm:text-sm font-semibold cursor-pointer">
+            <input
+              type="checkbox"
+              ${item.isChecked ? 'checked' : ''}
+              onchange="toggleItemChecked('${item.id}', event)"
+              class="w-4 h-4 rounded border-slate-300 text-blue-600 accent-blue-600 focus:ring-blue-500"
+            />
+            <span>${item.isChecked ? '완료 체크됨 (파란색)' : '완료 체크 표시'}</span>
+          </label>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-extrabold ${
+          item.isChecked
+            ? 'line-through text-blue-700'
+            : item.isFavorite
+            ? 'text-amber-950'
+            : 'text-slate-900'
+        }">${escapeHtml(item.title)}</h1>
+
+        ${
+          item.description
+            ? `<div class="p-4 rounded-2xl ${
+                item.isChecked ? 'bg-blue-50/70 border-blue-200/80 text-blue-950' : item.isFavorite ? 'bg-amber-50/70 border-amber-200/80 text-amber-950' : 'bg-slate-50 border-slate-200/70 text-slate-700'
+              } border text-sm sm:text-base whitespace-pre-line leading-relaxed">${escapeHtml(item.description)}</div>`
+            : ''
+        }
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div class="p-3.5 rounded-xl border border-slate-200/70">
+            <div class="text-xs font-bold text-slate-400 mb-1">보관 위치</div>
+            <div class="font-semibold text-slate-800">${escapeHtml(item.location || '미입력')}</div>
+          </div>
+          <div class="p-3.5 rounded-xl border border-slate-200/70">
+            <div class="text-xs font-bold text-slate-400 mb-1">추가 메모</div>
+            <div class="font-semibold text-slate-800">${escapeHtml(item.memo || '미입력')}</div>
+          </div>
+        </div>
+
+        ${imagesHtml}
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-slate-400">태그</div>
+          ${tagsHtml}
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span>최초 등록일: ${escapeHtml((item.createdAt || '').replace('T', ' ').slice(0, 19))}</span>
+          <span>마지막 수정일: ${escapeHtml((item.updatedAt || '').replace('T', ' ').slice(0, 19))}</span>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    async function toggleFavorite(itemId, event, options = {}) {
+      if (event) event.stopPropagation();
+      try {
+        const item = state.items.find((i) => i.id === itemId);
+        if (!item) return;
+
+        item.isFavorite = !item.isFavorite;
+        item.updatedAt = new Date().toISOString();
+        await dbPut(STORE_ITEMS, item);
+
+        showToast(
+          item.isFavorite ? `'${item.title}'을(를) 즐겨찾기(노란색)에 추가했습니다.` : `'${item.title}'을(를) 즐겨찾기에서 해제했습니다.`,
+          'success'
+        );
+
+        if (options.skipRefresh) return;
+
+        if (state.currentView === 'detail' && state.selectedDetailId === itemId) {
+          openItemDetail(itemId);
+        } else if (state.currentView === 'dashboard') {
+          renderDashboard();
+        } else if (state.currentView === 'search') {
+          renderSearchResultsView();
+        } else if (state.currentView === 'all-items') {
+          renderAllItemsView();
+        } else if (state.currentView === 'favorites') {
+          renderFavoritesView();
+        } else if (state.currentView === 'categories') {
+          renderCategoriesView();
+        }
+      } catch (err) {
+        console.error('즐겨찾기 변경 실패:', err);
+        showToast('즐겨찾기 상태를 저장하지 못했습니다.', 'error');
+      }
+    }
+
+    async function toggleItemChecked(itemId, event) {
+      if (event) event.stopPropagation();
+      try {
+        const item = state.items.find((i) => i.id === itemId);
+        if (!item) return;
+
+        item.isChecked = !item.isChecked;
+        item.updatedAt = new Date().toISOString();
+        await dbPut(STORE_ITEMS, item);
+
+        if (state.currentView === 'detail' && state.selectedDetailId === itemId) {
+          openItemDetail(itemId);
+        } else if (state.currentView === 'dashboard') {
+          renderDashboard();
+        } else if (state.currentView === 'all-items') {
+          renderAllItemsView();
+        } else if (state.currentView === 'favorites') {
+          renderFavoritesView();
+        } else if (state.currentView === 'search') {
+          renderSearchResultsView();
+        } else if (state.currentView === 'categories') {
+          renderCategoriesView();
+        }
+      } catch (err) {
+        console.error('체크 상태 변경 실패:', err);
+        showToast('체크 상태를 저장하지 못했습니다.', 'error');
+      }
+    }
+
+    window.toggleItemChecked = toggleItemChecked;
+    window.toggleFavorite = toggleFavorite;
+
+    async function deleteItemById(itemId, event) {
+      if (event) event.stopPropagation();
+      const item = state.items.find((i) => i.id === itemId);
+      if (!item) return;
+
+      const ok = await openConfirmModal({
+        title: '기록 삭제',
+        message: `'${item.title}' 기록을 영구적으로 삭제하시겠습니까?`,
+        okText: '삭제',
+        cancelText: '취소',
+        danger: true
+      });
+      if (!ok) return;
+
+      await dbDelete(STORE_ITEMS, itemId);
+      state.items = state.items.filter((i) => i.id !== itemId);
+      showToast(`'${item.title}' 기록이 삭제되었습니다.`, 'success');
+
+      if (state.currentView === 'detail') {
+        switchView('dashboard');
+      } else if (state.currentView === 'dashboard') {
+        renderDashboard();
+      } else if (state.currentView === 'all-items') {
+        renderAllItemsView();
+      } else if (state.currentView === 'favorites') {
+        renderFavoritesView();
+      } else if (state.currentView === 'search') {
+        renderSearchResultsView();
+      } else if (state.currentView === 'categories') {
+        renderCategoriesView();
+      }
+    }
+
+    // =========================================================
+    // 9. 사진 열람 모달
+    // =========================================================
+    function openPhotoViewerForItem(itemId, startIndex = 0, event) {
+      if (event) event.stopPropagation();
+      const item = state.items.find((i) => i.id === itemId);
+      if (!item || !Array.isArray(item.images) || item.images.length === 0) return;
+
+      state.photoViewerList = item.images.map((src, idx) => ({
+        src,
+        title: item.title,
+        caption: `${getCategoryName(item.categoryId)} · ${idx + 1}/${item.images.length}`,
+        itemId: item.id
+      }));
+      state.photoViewerIndex = Math.max(0, Math.min(startIndex, state.photoViewerList.length - 1));
+      showPhotoViewerModal();
+    }
+
+    function openAllPhotosGallery() {
+      const gallery = [];
+      state.items.forEach((item) => {
+        if (Array.isArray(item.images) && item.images.length > 0) {
+          item.images.forEach((src, idx) => {
+            gallery.push({
+              src,
+              title: item.title,
+              caption: `${getCategoryName(item.categoryId)} · ${getItemDateKey(item)} (${idx + 1}/${item.images.length})`,
+              itemId: item.id
+            });
+          });
+        }
+      });
+
+      if (gallery.length === 0) {
+        showToast('첨부된 사진이 없습니다. 정보 추가에서 사진을 첨부해 보세요.');
+        return;
+      }
+
+      state.photoViewerList = gallery;
+      state.photoViewerIndex = 0;
+      showPhotoViewerModal();
+    }
+
+    function showPhotoViewerModal() {
+      const current = state.photoViewerList[state.photoViewerIndex];
+      if (!current) return;
+
+      document.getElementById('photoViewerTitle').textContent = current.title;
+      document.getElementById('photoViewerCounter').textContent = `${state.photoViewerIndex + 1} / ${state.photoViewerList.length}`;
+      document.getElementById('photoViewerImg').src = current.src;
+      document.getElementById('photoViewerCaption').textContent = current.caption;
+
+      const modal = document.getElementById('photoViewerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closePhotoViewerModal() {
+      const modal = document.getElementById('photoViewerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================
+    // 10. 정보 등록/수정 폼 & 카테고리 관리 & 설정 백업/복원
+    // =========================================================
+    function populateCategorySelect(selectId, selectedId = '') {
+      const select = document.getElementById(selectId);
+      if (!select) return;
+      select.innerHTML = state.categories
+        .map((c) => `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`)
+        .join('');
+    }
+
+    function openAddItemModal(presetDate = '') {
+      state.editingItemId = null;
+      state.formImages = [];
+      document.getElementById('itemFormModalTitle').textContent = '새 정보 등록';
+      document.getElementById('formItemId').value = '';
+      document.getElementById('formTitle').value = '';
+      document.getElementById('formDescription').value = '';
+      document.getElementById('formLocation').value = '';
+      document.getElementById('formTags').value = '';
+      document.getElementById('formMemo').value = '';
+      document.getElementById('formTargetDate').value = presetDate || state.selectedDateStr || formatDateISO(new Date());
+      document.getElementById('formIsChecked').checked = false;
+      document.getElementById('formIsFavorite').checked = false;
+      populateCategorySelect('formCategory', state.categories[0]?.id || '');
+      renderFormImagePreviews();
+
+      const modal = document.getElementById('itemFormModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+      setTimeout(() => document.getElementById('formTitle').focus(), 50);
+    }
+
+    function openEditItemModal(itemId, event) {
+      if (event) event.stopPropagation();
+      const item = state.items.find((i) => i.id === itemId);
+      if (!item) return;
+
+      state.editingItemId = item.id;
+      state.formImages = Array.isArray(item.images) ? [...item.images] : [];
+      document.getElementById('itemFormModalTitle').textContent = '정보 수정';
+      document.getElementById('formItemId').value = item.id;
+      document.getElementById('formTitle').value = item.title || '';
+      document.getElementById('formDescription').value = item.description || '';
+      document.getElementById('formLocation').value = item.location || '';
+      document.getElementById('formTags').value = Array.isArray(item.tags) ? item.tags.join(', ') : '';
+      document.getElementById('formMemo').value = item.memo || '';
+      document.getElementById('formTargetDate').value = getItemDateKey(item);
+      document.getElementById('formIsChecked').checked = !!item.isChecked;
+      document.getElementById('formIsFavorite').checked = !!item.isFavorite;
+      populateCategorySelect('formCategory', item.categoryId);
+      renderFormImagePreviews();
+
+      const modal = document.getElementById('itemFormModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeItemFormModal() {
+      const modal = document.getElementById('itemFormModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.editingItemId = null;
+      state.formImages = [];
+    }
+
+    function renderFormImagePreviews() {
+      const container = document.getElementById('formImagePreviewList');
+      if (!state.formImages || state.formImages.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = state.formImages
+        .map(
+          (src, idx) => `
+        <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-slate-200">
+          <img src="${src}" alt="미리보기" class="w-full h-full object-cover" />
+          <button
+            type="button"
+            onclick="removeFormImage(${idx})"
+            class="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-900/75 text-white text-xs flex items-center justify-center hover:bg-rose-600 cursor-pointer"
+            title="사진 제거"
+          >×</button>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    function removeFormImage(index) {
+      state.formImages.splice(index, 1);
+      renderFormImagePreviews();
+    }
+
+    async function handleItemFormSubmit(e) {
+      e.preventDefault();
+      const title = document.getElementById('formTitle').value.trim();
+      if (!title) {
+        showToast('제목을 입력해 주세요.', 'error');
+        return;
+      }
+
+      const now = new Date().toISOString();
+      const tags = document
+        .getElementById('formTags')
+        .value.split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+      const categoryId = document.getElementById('formCategory').value || state.categories[0]?.id || 'cat-etc';
+      const targetDate = document.getElementById('formTargetDate').value || formatDateISO(new Date());
+      const description = document.getElementById('formDescription').value.trim();
+      const location = document.getElementById('formLocation').value.trim();
+      const memo = document.getElementById('formMemo').value.trim();
+      const isChecked = document.getElementById('formIsChecked').checked;
+      const isFavorite = document.getElementById('formIsFavorite').checked;
+
+      if (state.editingItemId) {
+        const existing = state.items.find((i) => i.id === state.editingItemId);
+        const updatedItem = {
+          ...(existing || {}),
+          id: state.editingItemId,
+          title,
+          description,
+          categoryId,
+          targetDate,
+          location,
+          tags,
+          memo,
+          isChecked,
+          isFavorite,
+          images: [...state.formImages],
+          createdAt: existing?.createdAt || now,
+          updatedAt: now
+        };
+        await dbPut(STORE_ITEMS, updatedItem);
+        const idx = state.items.findIndex((i) => i.id === state.editingItemId);
+        if (idx >= 0) state.items[idx] = updatedItem;
+        showToast('정보가 수정되었습니다.', 'success');
+      } else {
+        const newItem = {
+          id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          title,
+          description,
+          categoryId,
+          targetDate,
+          location,
+          tags,
+          memo,
+          isChecked,
+          isFavorite,
+          images: [...state.formImages],
+          createdAt: now,
+          updatedAt: now
+        };
+        await dbPut(STORE_ITEMS, newItem);
+        state.items.unshift(newItem);
+        showToast('새 정보가 저장되었습니다.', 'success');
+      }
+
+      const savedId = state.editingItemId;
+      closeItemFormModal();
+
+      if (state.currentView === 'detail' && savedId) openItemDetail(savedId);
+      else if (state.currentView === 'dashboard') renderDashboard();
+      else if (state.currentView === 'all-items') renderAllItemsView();
+      else if (state.currentView === 'favorites') renderFavoritesView();
+      else if (state.currentView === 'search') renderSearchResultsView();
+      else if (state.currentView === 'categories') renderCategoriesView();
+    }
+
+    async function promptAndAddCategory(presetSelectId = '') {
+      const name = window.prompt ? window.prompt('추가할 새 카테고리 이름을 입력하세요.') : '';
+      const trimmed = (name || '').trim();
+      if (!trimmed) return;
+
+      const newCat = {
+        id: `cat-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        name: trimmed,
+        createdAt: new Date().toISOString()
+      };
+      await dbPut(STORE_CATEGORIES, newCat);
+      state.categories.push(newCat);
+      showToast(`'${trimmed}' 카테고리가 추가되었습니다.`, 'success');
+
+      if (presetSelectId) {
+        populateCategorySelect(presetSelectId, newCat.id);
+      }
+      if (state.currentView === 'dashboard') renderDashboard();
+      else if (state.currentView === 'all-items') renderAllItemsView();
+      else if (state.currentView === 'categories') renderCategoriesView();
+    }
+
+    function openCategoryItems(categoryId) {
+      state.searchCategoryFilter = categoryId;
+      switchView('all-items');
+    }
+
+    function renderCategoriesView() {
+      const container = document.getElementById('categoriesListContainer');
+      container.innerHTML = state.categories
+        .map((cat) => {
+          const catItems = state.items.filter((i) => i.categoryId === cat.id);
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">${escapeHtml(cat.name)}</h3>
+                  <p class="text-xs text-slate-500">저장된 정보 ${catItems.length}건</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="openCategoryItems('${cat.id}')"
+                    class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold cursor-pointer"
+                  >
+                    목록 보기
+                  </button>
+                  <button
+                    type="button"
+                    onclick="renameCategory('${cat.id}')"
+                    class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer"
+                  >
+                    수정
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteCategoryById('${cat.id}')"
+                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer"
+                  >
+                    삭제
+                  </button>
+                </div>
+              </div>
+
+              ${
+                catItems.length > 0
+                  ? `<div class="space-y-1.5 pt-2 border-t border-slate-100">
+                      ${catItems
+                        .slice(0, 3)
+                        .map(
+                          (it) => `
+                        <button
+                          type="button"
+                          onclick="openItemDetail('${it.id}')"
+                          class="w-full text-left text-xs ${
+                            it.isChecked ? 'line-through text-blue-700' : it.isFavorite ? 'text-amber-900 font-semibold' : 'text-slate-600 hover:text-indigo-600'
+                          } truncate block py-0.5 cursor-pointer"
+                        >
+                          · ${escapeHtml(it.title)}
+                        </button>
+                      `
+                        )
+                        .join('')}
+                    </div>`
+                  : `<p class="text-xs text-slate-400 pt-2 border-t border-slate-100">이 카테고리에 등록된 정보가 없습니다.</p>`
+              }
+            </div>
+          `;
+        })
+        .join('');
+      lucide.createIcons();
+    }
+
+    async function renameCategory(categoryId) {
+      const cat = state.categories.find((c) => c.id === categoryId);
+      if (!cat) return;
+      const nextName = window.prompt ? window.prompt('새 카테고리 이름을 입력하세요.', cat.name) : '';
+      const trimmed = (nextName || '').trim();
+      if (!trimmed || trimmed === cat.name) return;
+
+      cat.name = trimmed;
+      await dbPut(STORE_CATEGORIES, cat);
+      showToast('카테고리 이름이 변경되었습니다.', 'success');
+      renderCategoriesView();
+    }
+
+    async function deleteCategoryById(categoryId) {
+      const cat = state.categories.find((c) => c.id === categoryId);
+      if (!cat) return;
+      if (state.categories.length <= 1) {
+        showToast('최소 1개 이상의 카테고리가 필요합니다.', 'error');
+        return;
+      }
+      const ok = await openConfirmModal({
+        title: '카테고리 삭제',
+        message: `'${cat.name}' 카테고리를 삭제하시겠습니까? 소속된 항목은 '기타' 카테고리로 이동합니다.`,
+        okText: '삭제',
+        cancelText: '취소',
+        danger: true
+      });
+      if (!ok) return;
+
+      const fallbackId = state.categories.find((c) => c.id !== categoryId && c.id === 'cat-etc')?.id || state.categories.find((c) => c.id !== categoryId)?.id;
+      for (const item of state.items) {
+        if (item.categoryId === categoryId) {
+          item.categoryId = fallbackId;
+          await dbPut(STORE_ITEMS, item);
+        }
+      }
+
+      await dbDelete(STORE_CATEGORIES, categoryId);
+      state.categories = state.categories.filter((c) => c.id !== categoryId);
+      showToast(`'${cat.name}' 카테고리가 삭제되었습니다.`, 'success');
+      renderCategoriesView();
+    }
+
+    function renderSettingsView() {
+      document.getElementById('settingsBrandNameInput').value = state.brandName;
+      document.getElementById('settingsItemCountBadge').textContent = `저장 정보 ${state.items.length}개`;
+    }
+
+    async function exportAllDataJson() {
+      const payload = {
+        app: '기록지',
+        exportedAt: new Date().toISOString(),
+        brandName: state.brandName,
+        items: state.items,
+        categories: state.categories,
+        searches: state.searches
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `girokji-backup-${formatDateISO(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('JSON 백업 파일을 다운로드했습니다.', 'success');
+    }
+
+    async function importAllDataJson(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed.items) || !Array.isArray(parsed.categories)) {
+          showToast('올바른 기록지 백업 JSON 형식이 아닙니다.', 'error');
+          return;
+        }
+
+        const ok = await openConfirmModal({
+          title: 'JSON 데이터 가져오기',
+          message: `정보 ${parsed.items.length}건, 카테고리 ${parsed.categories.length}개를 가져옵니다. 기존 데이터가 덮어씌워질 수 있습니다. 계속하시겠습니까?`,
+          okText: '가져오기',
+          cancelText: '취소'
+        });
+        if (!ok) return;
+
+        await dbClear(STORE_ITEMS);
+        await dbClear(STORE_CATEGORIES);
+        await dbClear(STORE_SEARCHES);
+
+        for (const cat of parsed.categories) await dbPut(STORE_CATEGORIES, cat);
+        for (const item of parsed.items) await dbPut(STORE_ITEMS, item);
+        if (Array.isArray(parsed.searches)) {
+          for (const s of parsed.searches) await dbPut(STORE_SEARCHES, s);
+        }
+        if (parsed.brandName) {
+          state.brandName = parsed.brandName;
+          await dbPut(STORE_META, { key: 'brandName', value: state.brandName });
+        }
+
+        await reloadAllState();
+        renderSettingsView();
+        showToast('JSON 데이터를 복원했습니다.', 'success');
+      } catch (err) {
+        showToast('JSON 파일을 읽는 중 오류가 발생했습니다.', 'error');
+      }
+    }
+
+    // =========================================================
+    // 11. 이벤트 바인딩 및 앱 초기화
+    // =========================================================
+    function bindEvents() {
+      const searchInput = document.getElementById('globalSearchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const submitSearchBtn = document.getElementById('submitSearchBtn');
+
+      document.getElementById('brandLogoBtn').addEventListener('click', goBackToDashboard);
+
+      document.querySelectorAll('[data-back-dashboard]').forEach((btn) => {
+        btn.addEventListener('click', goBackToDashboard);
+      });
+
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.dataset.nav));
+      });
+
+      document.getElementById('openAddItemBtn').addEventListener('click', () => openAddItemModal());
+      document.getElementById('closeItemFormModalBtn').addEventListener('click', closeItemFormModal);
+      document.getElementById('cancelItemFormBtn').addEventListener('click', closeItemFormModal);
+      document.getElementById('itemForm').addEventListener('submit', handleItemFormSubmit);
+
+      document.getElementById('formAddCategoryBtn').addEventListener('click', () => promptAndAddCategory('formCategory'));
+      document.getElementById('openQuickCategoryModalBtn').addEventListener('click', () => promptAndAddCategory());
+      document.getElementById('allItemsAddCategoryBtn').addEventListener('click', () => promptAndAddCategory());
+      document.getElementById('favoritesAddCategoryBtn').addEventListener('click', () => promptAndAddCategory());
+
+      // 좌측 슬라이드 메뉴 열기/닫기
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        setLeftDrawerOpen(true);
+      });
+      document.getElementById('closeLeftDrawerBtn').addEventListener('click', () => {
+        setLeftDrawerOpen(false);
+      });
+      document.getElementById('leftDrawerBackdrop').addEventListener('click', () => {
+        setLeftDrawerOpen(false);
+      });
+
+      // 달력 오늘 날짜 수정 적용 및 초기화
+      document.getElementById('applyTodayDateBtn').addEventListener('click', async () => {
+        const val = document.getElementById('editTodayDateInput').value;
+        if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          showToast('올바른 날짜를 선택해 주세요.', 'error');
+          return;
+        }
+        state.customTodayStr = val;
+        await dbPut(STORE_META, { key: 'customTodayStr', value: val });
+        syncTodayDate();
+        renderDashboard();
+        showToast(`오늘 날짜가 ${val}(으)로 설정되었습니다.`, 'success');
+      });
+
+      document.getElementById('resetSystemTodayBtn').addEventListener('click', async () => {
+        state.customTodayStr = null;
+        await dbDelete(STORE_META, 'customTodayStr');
+        syncTodayDate();
+        renderDashboard();
+        showToast('실제 기기 오늘 날짜로 복원되었습니다.', 'success');
+      });
+
+      document.getElementById('formImageInput').addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        files.forEach((file) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === 'string') {
+              state.formImages.push(reader.result);
+              renderFormImagePreviews();
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+        e.target.value = '';
+      });
+
+      // 대시보드 빠른 이동
+      document.getElementById('dashAllItemsCard').addEventListener('click', () => {
+        state.searchCategoryFilter = 'ALL';
+        state.searchSort = 'createdAt_desc';
+        switchView('all-items');
+      });
+      document.getElementById('goAllItemsFromDashBtn').addEventListener('click', () => {
+        state.searchCategoryFilter = 'ALL';
+        state.searchSort = 'createdAt_desc';
+        switchView('all-items');
+      });
+      document.getElementById('dashFavViewerCard').addEventListener('click', openFavoritesViewerModal);
+      document.getElementById('dashPhotoGalleryCard').addEventListener('click', openAllPhotosGallery);
+      document.getElementById('dashCategoriesCard').addEventListener('click', () => switchView('categories'));
+
+      // 달력 월 이동 및 날짜 기록 추가
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        if (state.calendarMonth === 0) {
+          state.calendarMonth = 11;
+          state.calendarYear -= 1;
+        } else {
+          state.calendarMonth -= 1;
+        }
+        renderMiniCalendar();
+        lucide.createIcons();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        if (state.calendarMonth === 11) {
+          state.calendarMonth = 0;
+          state.calendarYear += 1;
+        } else {
+          state.calendarMonth += 1;
+        }
+        renderMiniCalendar();
+        lucide.createIcons();
+      });
+
+      document.getElementById('addForSelectedDateBtn').addEventListener('click', () => {
+        openAddItemModal(state.selectedDateStr);
+      });
+
+      // 검색 입력 및 자동완성
+      searchInput.addEventListener('input', () => {
+        const val = searchInput.value;
+        state.searchQuery = val;
+        clearSearchBtn.classList.toggle('hidden', !val.trim());
+        renderAutocompleteDropdown();
+      });
+
+      searchInput.addEventListener('focus', () => {
+        if (searchInput.value.trim()) renderAutocompleteDropdown();
+      });
+
+      searchInput.addEventListener('keydown', (e) => {
+        const dropdown = document.getElementById('autocompleteDropdown');
+        const items = Array.from(dropdown.querySelectorAll('.ac-item'));
+
+        if (e.key === 'Escape') {
+          dropdown.classList.add('hidden');
+          state.autocompleteIndex = -1;
+          return;
+        }
+
+        if (e.key === 'ArrowDown' && !dropdown.classList.contains('hidden') && items.length > 0) {
+          e.preventDefault();
+          state.autocompleteIndex = (state.autocompleteIndex + 1) % items.length;
+          items.forEach((el, i) => el.classList.toggle('bg-indigo-50', i === state.autocompleteIndex));
+          return;
+        }
+
+        if (e.key === 'ArrowUp' && !dropdown.classList.contains('hidden') && items.length > 0) {
+          e.preventDefault();
+          state.autocompleteIndex = state.autocompleteIndex <= 0 ? items.length - 1 : state.autocompleteIndex - 1;
+          items.forEach((el, i) => el.classList.toggle('bg-indigo-50', i === state.autocompleteIndex));
+          return;
+        }
+
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (!dropdown.classList.contains('hidden') && state.autocompleteIndex >= 0 && items[state.autocompleteIndex]) {
+            items[state.autocompleteIndex].click();
+          } else {
+            openSearchResultsView(searchInput.value);
+          }
+        }
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        clearSearchBtn.classList.add('hidden');
+        document.getElementById('autocompleteDropdown').classList.add('hidden');
+      });
+
+      submitSearchBtn.addEventListener('click', () => openSearchResultsView(searchInput.value));
+      document.getElementById('viewAllSearchResultsBtn').addEventListener('click', () => openSearchResultsView(searchInput.value));
+
+      document.getElementById('clearAllRecentSearchesBtn').addEventListener('click', async () => {
+        await dbClear(STORE_SEARCHES);
+        state.searches = [];
+        renderRecentSearches();
+        showToast('최근 검색어가 삭제되었습니다.');
+      });
+
+      document.addEventListener('click', (e) => {
+        const section = document.getElementById('searchSection');
+        if (section && !section.contains(e.target)) {
+          document.getElementById('autocompleteDropdown').classList.add('hidden');
+        }
+      });
+
+      // 전체 정보 & 검색 & 즐겨찾기 필터/정렬
+      document.getElementById('allItemsCategoryFilter').addEventListener('change', (e) => {
+        state.searchCategoryFilter = e.target.value;
+        renderAllItemsView();
+      });
+      document.getElementById('allItemsSortSelect').addEventListener('change', (e) => {
+        state.searchSort = e.target.value;
+        renderAllItemsView();
+      });
+      document.getElementById('searchCategoryFilter').addEventListener('change', (e) => {
+        state.searchCategoryFilter = e.target.value;
+        renderSearchResultsView();
+      });
+      document.getElementById('searchSortSelect').addEventListener('change', (e) => {
+        state.searchSort = e.target.value;
+        renderSearchResultsView();
+      });
+      document.getElementById('favoritesCategoryFilter').addEventListener('change', (e) => {
+        state.favoritesCategoryFilter = e.target.value;
+        renderFavoritesView();
+      });
+      document.getElementById('favoritesSortSelect').addEventListener('change', (e) => {
+        state.favoritesSort = e.target.value;
+        renderFavoritesView();
+      });
+
+      // 카테고리 인라인 추가
+      document.getElementById('addCategoryInlineForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('newCategoryNameInput');
+        const name = input.value.trim();
+        if (!name) return;
+        const newCat = {
+          id: `cat-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          name,
+          createdAt: new Date().toISOString()
+        };
+        await dbPut(STORE_CATEGORIES, newCat);
+        state.categories.push(newCat);
+        input.value = '';
+        showToast(`'${name}' 카테고리가 추가되었습니다.`, 'success');
+        renderCategoriesView();
+      });
+
+      // 사진 뷰어 버튼
+      document.getElementById('closePhotoViewerBtn').addEventListener('click', closePhotoViewerModal);
+      document.getElementById('photoBackDashboardBtn').addEventListener('click', () => {
+        closePhotoViewerModal();
+        goBackToDashboard();
+      });
+      document.getElementById('photoOpenDetailBtn').addEventListener('click', () => {
+        const cur = state.photoViewerList[state.photoViewerIndex];
+        closePhotoViewerModal();
+        if (cur && cur.itemId) openItemDetail(cur.itemId);
+      });
+      document.getElementById('photoPrevBtn').addEventListener('click', () => {
+        if (state.photoViewerList.length === 0) return;
+        state.photoViewerIndex = (state.photoViewerIndex - 1 + state.photoViewerList.length) % state.photoViewerList.length;
+        showPhotoViewerModal();
+      });
+      document.getElementById('photoNextBtn').addEventListener('click', () => {
+        if (state.photoViewerList.length === 0) return;
+        state.photoViewerIndex = (state.photoViewerIndex + 1) % state.photoViewerList.length;
+        showPhotoViewerModal();
+      });
+
+      // 설정 및 백업/복원
+      document.getElementById('saveBrandNameBtn').addEventListener('click', async () => {
+        const val = document.getElementById('settingsBrandNameInput').value.trim() || '기록지';
+        state.brandName = val;
+        await dbPut(STORE_META, { key: 'brandName', value: val });
+        applyBrandNameUI();
+        showToast('서비스 이름이 저장되었습니다.', 'success');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', exportAllDataJson);
+      document.getElementById('importJsonFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) importAllDataJson(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('clearAllDataBtn').addEventListener('click', async () => {
+        const ok = await openConfirmModal({
+          title: '전체 기록 삭제',
+          message: '저장된 모든 기록과 검색 내역을 삭제하시겠습니까?',
+          okText: '전체 삭제',
+          cancelText: '취소',
+          danger: true
+        });
+        if (!ok) return;
+        await dbClear(STORE_ITEMS);
+        await dbClear(STORE_SEARCHES);
+        state.items = [];
+        state.searches = [];
+        renderSettingsView();
+        showToast('모든 기록이 삭제되었습니다.', 'success');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        syncTodayDate();
+        await openDB();
+        await seedInitialDataIfNeeded();
+        await reloadAllState();
+        bindEvents();
+        switchView('dashboard', { skipHistory: true });
+      } catch (err) {
+        console.error(err);
+        showToast('저장소 초기화 중 오류가 발생했습니다.', 'error');
+      }
+    });
+  </script>
+</body>
+</html>
